@@ -1437,3 +1437,44 @@ body:has(#game .board) #ytPanel {
     pointer-events: auto !important;
   }
 }
+
+/* === Ajuste final: Áudio fechado por padrão + Abas esquerda sem sobreposição === */
+@media (min-width: 1120px) {
+  body:has(#game .board) #roomAudio {
+    top: 8px !important;
+    right: 175px !important;
+    z-index: 1000 !important;
+  }
+
+  body:has(#game .board) #audioDrawerToggle {
+    display: inline-flex !important;
+    position: relative !important;
+    z-index: 1001 !important;
+  }
+
+  /* Esconde a seção de Conversa quando não está ativa e traz os botões das abas para cima */
+  body:has(#game .board) .layout > .left-tabs {
+    position: relative !important;
+    z-index: 50 !important;
+    height: auto !important;
+    align-self: start !important;
+    background: #062e28 !important;
+    border-radius: 12px 12px 0 0 !important;
+    border: 1px solid #977b48 !important;
+    border-bottom: none !important;
+  }
+
+  body:has(#game .board) .layout > section:nth-of-type(2) {
+    z-index: 20 !important;
+  }
+
+  body:has(#game .board) .layout > section:nth-of-type(3) {
+    z-index: 10 !important;
+  }
+
+  body:has(#game .board) .layout > section.tab-hidden {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}

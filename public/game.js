@@ -542,6 +542,7 @@ window.addEventListener('resize',updateDockUI)
       btn.title = 'Efeitos sonoros e Playlist';
       btn.textContent = '⚙ Áudio';
       sb.classList.add('drawer-closed');
+      sb.classList.add('drawer-closed');
       btn.onclick = () => sb.classList.toggle('drawer-closed');
       ra.insertBefore(btn, sb);
     }
