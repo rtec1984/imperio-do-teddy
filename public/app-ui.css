@@ -29,9 +29,9 @@ html, body {
   justify-content: space-between;
   gap: 10px;
   padding: calc(8px + var(--teddy-safe-top)) 16px 8px;
-  background: rgba(7, 40, 31, 0.88);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: #07281f;
+  
+  -webkit-
   border-bottom: 1px solid var(--teddy-gold-soft);
 }
 .app-header .brand {
@@ -84,7 +84,7 @@ html, body {
   background: rgba(8, 46, 36, 0.78);
   border: 1px solid var(--teddy-gold-soft);
   border-radius: 999px;
-  backdrop-filter: blur(8px);
+  
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
   max-width: calc(100% - 20px);
 }
