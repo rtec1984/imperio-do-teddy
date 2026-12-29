@@ -89,9 +89,42 @@ function options(i,id){
  return `<input type=number min=0 value=0 max=${Math.max(0,q.cash)} id="${id}cash">`+estates(i,id)+keys.filter(k=>typeof k==='string').map(k=>`<label><input type=checkbox name=${id} value=${k}> ${labels[k]||title(s.board[k].name)}</label>`).join('')
 }
 function bundle(id){return {cash:+$(id+'cash').value,items:[...modal.querySelectorAll('input[name='+id+']:checked')].map(x=>labels[x.value]?x.value:+x.value)}}
+function itemVal(i,k){
+ if(typeof k==='string')return ({free:150,buy:600,block:200})[k]||0
+ let b=s.board[k],o=s.own[k],base=b.cost[0]||0
+ if(b.group&&b.cost.length>1){
+  let g=s.board.filter(x=>x.group===b.group).length
+  let owned=s.board.filter((x,idx)=>x.group===b.group&&s.own[idx]&&s.own[idx][0]===i).length
+  if(owned>=g)base*=1.6
+  else if(owned>0)base*=1.2
+ }
+ return Math.round(base+(o?o[1]*(b.cost[2]||0):0))
+}
+function autoTradeMin(){
+ let toEl=$('to'),gc=$('givecash'),wc=$('wantcash')
+ if(!toEl||!gc||!wc)return
+ let to=+toEl.value,target=s.p[to]
+ let giveItems=[...modal.querySelectorAll('input[name=give]:checked')].map(x=>labels[x.value]?x.value:+x.value)
+ let wantItems=[...modal.querySelectorAll('input[name=want]:checked')].map(x=>labels[x.value]?x.value:+x.value)
+ let giveVal=giveItems.reduce((a,k)=>a+itemVal(s.me,k),0)
+ let wantVal=wantItems.reduce((a,k)=>a+itemVal(to,k),0)+(+wc.value||0)
+ let lvl=target?.bot?({easy:1,med:2,hard:3}[target.bot]||target.lvl||2):0
+ let minTotal=target?.bot?Math.ceil(wantVal*(1+.08*lvl)):0
+ let need=Math.max(0,minTotal-giveVal)
+ let maxCash=Math.max(0,s.p[s.me].cash)
+ gc.value=target?.bot&&wantVal>0?Math.min(need,maxCash):0
+ let hint=$('tradeHint')
+ if(hint){
+  hint.textContent=target?.bot&&wantVal>0
+   ?(need>maxCash?`Mínimo estimado: ${money(need)} (seu caixa: ${money(maxCash)})`:`Mínimo negociável preenchido: ${money(need)}`)
+   :''
+ }
+}
 function trade(){
- show(`<h2>Negociar</h2><select id=to onchange="$('want').innerHTML=options(+this.value,'want')">${s.p.map((q,i)=>i!==s.me&&!q.out?'<option value='+i+'>'+nameOf(i)+'</option>':'').join('')}</select><h3>Ofereço</h3>${options(s.me,'give')}<h3>Quero receber</h3><div id=want></div><button onclick="play('trade',{to:+$('to').value,give:bundle('give'),want:bundle('want')});modal.close()">Enviar proposta</button>`)
+ show(`<h2>Negociar</h2><select id=to onchange="$('want').innerHTML=options(+this.value,'want');autoTradeMin()">${s.p.map((q,i)=>i!==s.me&&!q.out?'<option value='+i+'>'+nameOf(i)+'</option>':'').join('')}</select><h3>Ofereço</h3>${options(s.me,'give')}<h3>Quero receber</h3><div id=want></div><p id=tradeHint style="font-size:13px;color:#ffde89;margin:8px 0 12px"></p><button onclick="play('trade',{to:+$('to').value,give:bundle('give'),want:bundle('want')});modal.close()">Enviar proposta</button>`)
  $('want').innerHTML=options(+$('to').value,'want')
+ modal.addEventListener('change',e=>{if(e.target&&e.target.id!=='givecash')autoTradeMin()})
+ autoTradeMin()
 }
 setInterval(()=>{if(s&&!busy&&s.phase!=='over')play('poll')},1500)
 setInterval(()=>{updateTimer();if($('clock'))$('clock').textContent=s.paused||s.phase==='over'?'':Math.max(0,Math.ceil((deadline-Date.now())/1000))+'s · turno'},250)
