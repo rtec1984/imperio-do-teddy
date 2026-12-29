@@ -178,6 +178,12 @@ function badges(r){
  ['🏘️ Colecionador',purchases,25,'aquisições'],
  ['💎 Grande fortuna',r.cash,25000,'em caixa acumulado'],
  ['⏳ Veterano',r.seconds,18000,'horas de jogo'],
+ ['💬 Bom de papo',r.chat||0,20,'mensagens no chat'],
+ ['⏱️ Relógio suíço',r.cleanGames||0,3,'partidas sem advertência'],
+ ['🔨 Rei do leilão',r.auctions||0,3,'leilões vencidos'],
+ ['🛑 Corta-prazer',r.blocks||0,1,'compra anulada'],
+ ['🦈 Tubarão dos negócios',r.steals||0,3,'compras livres usadas'],
+ ['🏗️ Construtor nato',r.builds||0,10,'casas construídas'],
  ['🏠 Inquilino da Casinha',r.jail,5,'confinamentos',true],
  ['🪙 Aluguel evaporado',r.lost,1000,'em aluguéis perdidos na Casinha',true],
  ['🔑 Morador permanente',Math.min(1,r.jail/10,r.lost/2500),1,'10 confinamentos e $ 2.500 perdidos',true]]

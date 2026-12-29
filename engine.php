@@ -231,12 +231,13 @@ function act(&$s,$id,$in){
 }
 function addRank(&$rank,$s){
  foreach($s['p'] as $i=>$u){
- if(isset($u['bot']))continue;$h=$u['hash'];$st=$u['stats']??[];
- $rank[$h]??=['name'=>$u['n'],'dog'=>$u['d'],'games'=>0,'wins'=>0,'rounds'=>0,'cash'=>0,'seconds'=>0,'jail'=>0,'lost'=>0,'paid'=>0,'received'=>0,'props'=>[],'latest'=>0];
+ if(isset($u['bot']))continue;$em=strtolower(trim($u['email']??''));$h=$em?'email:'.$em:$u['hash'];$st=$u['stats']??[];
+ $rank[$h]??=['name'=>$u['n'],'dog'=>$u['d'],'games'=>0,'wins'=>0,'rounds'=>0,'cash'=>0,'seconds'=>0,'jail'=>0,'lost'=>0,'paid'=>0,'received'=>0,'chat'=>0,'auctions'=>0,'blocks'=>0,'steals'=>0,'builds'=>0,'cleanGames'=>0,'props'=>[],'latest'=>0];
  $r=&$rank[$h];if(($s['finished']??0)>=$r['latest']){$r['latest']=$s['finished']??0;$r['name']=$u['n'];$r['dog']=$u['d'];}
  $r['games']++;if(isset($s['scores'][$i])&&$s['scores'][$i]===max($s['scores']))$r['wins']++;
  $r['cash']+=$u['cash'];$r['seconds']+=$u['played']??elapsedGame($s);
- foreach(['jail','lost','rounds'] as $key)$r[$key]+=$st[$key]??0;
+ foreach(['jail','lost','rounds','chat','auctions','blocks','steals','builds'] as $key)$r[$key]+=$st[$key]??0;
+ if(($u['warns']??0)===0)$r['cleanGames']++;
  foreach(['paid','received'] as $key)$r[$key]=max($r[$key],$st[$key]??0);
  foreach($st['props']??[] as $name=>$n)$r['props'][$name]=($r['props'][$name]??0)+$n;
  arsort($r['props']);unset($r);

@@ -83,7 +83,7 @@ if($id===false){
  $normClean=preg_replace('/[^a-z\s]/',' ',$norm);
  $bad='/\b(porra|caralho|puta|puto|merda|bosta|foda|foder|fodase|foda-se|cuzao|cusao|arrombado|arrombada|viado|bicha|desgraca|desgracado|fdp|pqp|vsf|tnc|vtnc|krl|crl|corno|cornudo|vagabunda|vagabundo|piranha|otario|idiota|imbecil|burro|retardado|matar|mate|morra|morrer|morte|assassin|esfaque|atirar|tiro|suicid|estupr|espanc|bater\s+em|quebrar\s+a\s+cara|te\s+pego|vou\s+te)\b/i';
  check(!preg_match($bad,$normClean),'Mensagem bloqueada: mantenha o respeito no chat (sem palavrões ou violência).');
- $s['chat'][]=$s['p'][$id]['n'].' • '.$m;$s['chat']=array_slice($s['chat'],-35);saveFile($path,$s);
+ $s['p'][$id]['stats']['chat']=($s['p'][$id]['stats']['chat']??0)+1;$s['chat'][]=$s['p'][$id]['n'].' • '.$m;$s['chat']=array_slice($s['chat'],-35);saveFile($path,$s);
 }elseif(!in_array($a,['join','poll'])){
  check($a!=='timeout'&&$in['v']===$s['v'],'A partida mudou. Tente de novo.');if(in_array($a,['addBot','removeBot'],true))seatBot($s,$id,$in);else act($s,$id,$in);$dirty=true;
 }
