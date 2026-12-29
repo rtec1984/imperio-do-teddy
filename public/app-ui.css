@@ -1163,3 +1163,61 @@ body:has(#game .board) #ytPanel {
 
 .move-badge.free { background: rgba(46, 160, 67, 0.25); color: #a4f3be; border: 1px solid #48c774; }
 .move-badge.owned { background: rgba(217, 56, 46, 0.25); color: #ffb3ad; border: 1px solid #e06c65; }
+
+/* === Desktop: dá folga real acima do rodapé para não cortar o tabuleiro === */
+@media (min-width: 1120px) {
+  body:has(#game .board) #game {
+    height: calc(100dvh - 152px) !important;
+    padding-bottom: 10px !important;
+  }
+
+  body:has(#game .board) .layout > .board {
+    max-height: calc(100dvh - 208px) !important;
+    max-width: min(calc(100dvh - 208px), 100%) !important;
+  }
+
+  body:has(#game .board) #roomAudio {
+    margin: 2px auto !important;
+    text-align: center !important;
+  }
+}
+
+/* === Gaveta fechada por padrão para Efeitos + Playlist === */
+#audioDrawerToggle {
+  padding: 5px 12px !important;
+  font-size: 12px !important;
+  border-radius: 999px !important;
+  background: rgba(17, 67, 57, 0.9) !important;
+  border: 1px solid rgba(255, 222, 137, 0.45) !important;
+  color: #ffde89 !important;
+  margin: 0 auto 4px !important;
+}
+
+#soundbar.drawer-closed {
+  display: none !important;
+}
+
+/* === YouTube em modo "só áudio" (sem vídeo visível, apenas nome da faixa) === */
+#ytFrame {
+  position: fixed !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 220px !important;
+  height: 124px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#ytNowPlaying {
+  font-size: 12px;
+  color: #ffe38f;
+  padding: 4px 8px;
+  background: rgba(255, 215, 102, 0.12);
+  border: 1px solid rgba(255, 215, 102, 0.3);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

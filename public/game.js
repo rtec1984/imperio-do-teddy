@@ -475,3 +475,56 @@ function trackUnread(){
  ensureDock();updateDockUI()
 }
 window.addEventListener('resize',updateDockUI)
+
+/* === Gaveta fechada para Efeitos/Playlist + nome da faixa (só áudio) === */
+(function () {
+  function initAudioDrawer() {
+    const ra = document.getElementById('roomAudio');
+    const sb = document.getElementById('soundbar');
+    if (!ra || !sb || document.getElementById('audioDrawerToggle')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'audioDrawerToggle';
+    btn.type = 'button';
+    btn.className = 'alt';
+    btn.textContent = '🎧 Som & Playlist ▾';
+    sb.classList.add('drawer-closed');
+
+    btn.onclick = () => {
+      const closed = sb.classList.toggle('drawer-closed');
+      btn.textContent = closed ? '🎧 Som & Playlist ▾' : '🎧 Ocultar Som & Playlist ▴';
+    };
+
+    ra.insertBefore(btn, sb);
+  }
+
+  async function updateTrackName() {
+    const box = document.getElementById('ytBox');
+    const link = document.getElementById('ytOpen');
+    if (!box || box.hidden || !link || !link.href) return;
+
+    let label = document.getElementById('ytNowPlaying');
+    if (!label) {
+      label = document.createElement('div');
+      label.id = 'ytNowPlaying';
+      box.insertBefore(label, box.firstChild);
+    }
+
+    if (label.dataset.url === link.href) return;
+    label.dataset.url = link.href;
+    label.textContent = '♪ Tocando áudio do YouTube...';
+
+    try {
+      const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(link.href));
+      if (r.ok) {
+        const d = await r.json();
+        if (d.title) label.textContent = '♪ ' + d.title;
+      }
+    } catch (e) {}
+  }
+
+  setInterval(() => {
+    initAudioDrawer();
+    updateTrackName();
+  }, 800);
+})();
