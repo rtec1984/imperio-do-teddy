@@ -592,3 +592,24 @@ main:has(#board),
   background: #ffd766;
   cursor: pointer;
 }
+
+/* === Fix cabeçalho no mobile (evita texto espremido) === */
+@media (max-width: 720px) {
+  body > header,
+  .topbar,
+  header:first-of-type {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 8px 12px !important;
+    padding: 12px 14px !important;
+    text-align: center !important;
+  }
+  body > header > *,
+  .topbar > *,
+  header:first-of-type > * {
+    max-width: 100% !important;
+    white-space: normal !important;
+  }
+}
