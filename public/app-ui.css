@@ -1566,3 +1566,33 @@ body:has(#game .board) #ytPanel {
     min-width: 60px !important;
   }
 }
+
+/* === Botão Efeitos: verde quando ligado, cinza quando desligado === */
+#muteFx.fx-on {
+  background: linear-gradient(#2da44e, #1a7f37) !important;
+  color: #ffffff !important;
+  border-color: #3fb950 !important;
+}
+
+#muteFx.fx-off {
+  background: #3a4442 !important;
+  color: #c9d1cf !important;
+  border-color: #5c6a67 !important;
+}
+
+/* === Reexibe o painel da Playlist do YouTube quando clicado === */
+body:has(#game .board) #ytPanel:not([hidden]),
+body:has(#game .board) #ytBox:not([hidden]) {
+  display: block !important;
+  position: fixed !important;
+  top: 96px !important;
+  right: 18px !important;
+  width: 340px !important;
+  max-width: calc(100vw - 36px) !important;
+  z-index: 999 !important;
+  background: #062e28 !important;
+  border: 1px solid #ba9558 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+  margin: 0 !important;
+}

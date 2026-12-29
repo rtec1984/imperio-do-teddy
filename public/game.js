@@ -489,3 +489,18 @@ window.addEventListener('resize',updateDockUI)
   }
   setInterval(syncAudioHeader, 400);
 })();
+
+/* === Atualiza cor do botão Efeitos (verde = ligado, cinza = desligado) === */
+(function () {
+  function syncFxColor() {
+    const b = document.getElementById('muteFx');
+    if (!b) return;
+    const isOff = /deslig|mudo|off/i.test(b.textContent);
+    b.classList.toggle('fx-off', isOff);
+    b.classList.toggle('fx-on', !isOff);
+  }
+  setInterval(syncFxColor, 250);
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'muteFx') setTimeout(syncFxColor, 30);
+  });
+})();
