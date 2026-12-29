@@ -392,7 +392,7 @@ function toggleBoardZoom(){
 function applyBoardZoom(){
  const board=$('board');if(!board||!s?.p)return
  if(!boardZoom){board.style.transform='';board.style.transformOrigin='50% 50%';return}
- const q=s.p[s.me];if(!q)return
+ const q=s.p[s.turn]??s.p[s.me];if(!q)return
  const [gx,gy]=pos(q.x),cells=s.board.length===48?13:11
  const px=Math.max(0,Math.min(100,((gx+0.5)/cells)*100))
  const py=Math.max(0,Math.min(100,((gy+0.5)/cells)*100))
