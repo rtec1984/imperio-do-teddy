@@ -400,3 +400,50 @@ function applyBoardZoom(){
  board.style.transformOrigin=px+'% '+py+'%'
  board.style.transform='scale('+scale+')'
 }
+
+let activePane='play',lastLogLen=0,lastChatLen=0,unreadLog=0,unreadChat=0
+function setPane(p){
+ activePane=activePane===p&&p!=='play'?'play':p
+ if(activePane==='log')unreadLog=0
+ if(activePane==='chat')unreadChat=0
+ updateDockUI()
+}
+function updateDockUI(){
+ const dock=$('gameDock')
+ if(!dock||!s||s.phase==='lobby')return
+ const logBox=$('log')?.parentElement,chatBox=document.querySelector('#game .chat')||$('chat')?.parentElement,playersBox=$('players')?.parentElement
+ const mobile=window.innerWidth<960
+ [playersBox,logBox,chatBox].forEach(el=>{
+  if(!el)return
+  if(!mobile){el.classList.remove('mobile-drawer','hidden-pane');return}
+  el.classList.add('mobile-drawer')
+  const show=(el===playersBox&&activePane==='players')||(el===logBox&&activePane==='log')||(el===chatBox&&activePane==='chat')
+  el.classList.toggle('hidden-pane',!show)
+ })
+ dock.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.pane===activePane))
+ const bl=$('badgeLog'),bc=$('badgeChat')
+ if(bl){bl.textContent=unreadLog>9?'9+':unreadLog;bl.classList.toggle('show',unreadLog>0)}
+ if(bc){bc.textContent=unreadChat>9?'9+':unreadChat;bc.classList.toggle('show',unreadChat>0)}
+}
+function ensureDock(){
+ if(!s||s.phase==='lobby'||$('gameDock'))return
+ const d=document.createElement('nav');d.id='gameDock'
+ d.innerHTML=`
+  <button data-pane="play" class="active" onclick="setPane('play')"><span>🎲</span>Jogada</button>
+  <button data-pane="players" onclick="setPane('players')"><span>👥</span>Jogadores</button>
+  <button data-pane="log" onclick="setPane('log')"><span id="badgeLog" class="dock-badge"></span><span>📜</span>Histórico</button>
+  <button data-pane="chat" onclick="setPane('chat')"><span id="badgeChat" class="dock-badge"></span><span>💬</span>Chat</button>`
+ document.body.appendChild(d)
+ lastLogLen=s.log?.length||0
+ lastChatLen=s.chat?.length||0
+ updateDockUI()
+}
+function trackUnread(){
+ if(!s||s.phase==='lobby')return
+ const ll=s.log?.length||0,cl=s.chat?.length||0
+ if(ll>lastLogLen&&activePane!=='log')unreadLog+=ll-lastLogLen
+ if(cl>lastChatLen&&activePane!=='chat')unreadChat+=cl-lastChatLen
+ lastLogLen=ll;lastChatLen=cl
+ ensureDock();updateDockUI()
+}
+window.addEventListener('resize',updateDockUI)
