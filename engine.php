@@ -95,8 +95,19 @@ function applyMove(&$s,$id,$in){
  if($a==='accept'){swapAssets($s,$t,$id,$h['give']);swapAssets($s,$id,$t,$h['want']);recover($s,$before);note($s,'Troca concluída.');}
  if($a==='reject'&&empty($in['silent']))note($s,$p[$id]['n'].' recusou a proposta.'.(!empty($in['reason'])?' ('.$in['reason'].')':''));if($a==='reject'&&empty($in['silent']))note($s,$p[$id]['n'].' recusou a proposta.'.(!empty($in['reason'])?' ('.$in['reason'].')':''));$s['trade']=null;return;}
  check($id===$t);
- if($a==='timeout'){$s['trade']=null;$a=match($phase){'offer'=>'pass','debt'=>'bankrupt','jail'=>'try',default=>'end'};
- if($phase==='roll'){$phase='end';$s['extra']=false;}}
+ if($a==='timeout'){
+ $s['trade']=null;
+ $q['warns']=($q['warns']??0)+1;
+ if($q['warns']>=3){
+  note($s,"$n foi expulso por inatividade (3/3 advertências). Suas propriedades e cartas voltaram para a mesa.");
+  withdrawPlayer($s,$t);
+  return;
+ }
+ $q['cash']-=100;transferStat($s,$t,-1,100);
+ note($s,"$n recebeu advertência ({$q['warns']}/3) por tempo esgotado e perdeu $100.");
+ $a=match($phase){'offer'=>'pass','debt'=>'bankrupt','jail'=>'try',default=>'end'};
+ if($phase==='roll'){$phase='end';$s['extra']=false;}
+}
  if($a==='trade'){
  $j=$in['to'];check(is_int($j)&&isset($p[$j])&&$t!==$j&&!$p[$j]['out']);
  $test=$s;unset($test);$h=['to'=>$j,'give'=>$in['give'],'want'=>$in['want']];

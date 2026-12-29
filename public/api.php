@@ -76,7 +76,14 @@ if($id===false){
  check(is_string($list)&&($list===''||preg_match('/^[a-zA-Z0-9_-]{10,100}$/D',$list)),'Playlist inválida.');
  $s['playlist']=$list;saveFile($path,$s);
 }elseif($a==='chat'){
- $m=trim($in['text']);check(strlen($m)<=600&&$m!=='');$s['chat'][]=$s['p'][$id]['n'].' • '.$m;$s['chat']=array_slice($s['chat'],-35);saveFile($path,$s);
+ $m=trim($in['text']);check(strlen($m)<=600&&$m!=='');
+ $norm=mb_strtolower($m,'UTF-8');
+ $norm=strtr($norm,['á'=>'a','à'=>'a','ã'=>'a','â'=>'a','ä'=>'a','é'=>'e','è'=>'e','ê'=>'e','ë'=>'e','í'=>'i','ì'=>'i','î'=>'i','ï'=>'i','ó'=>'o','ò'=>'o','õ'=>'o','ô'=>'o','ö'=>'o','ú'=>'u','ù'=>'u','û'=>'u','ü'=>'u','ç'=>'c','0'=>'o','1'=>'i','3'=>'e','4'=>'a','5'=>'s','@'=>'a','$'=>'s']);
+ $norm=preg_replace('/(.)\1{2,}/','$1',$norm);
+ $normClean=preg_replace('/[^a-z\s]/',' ',$norm);
+ $bad='/\b(porra|caralho|puta|puto|merda|bosta|foda|foder|fodase|foda-se|cuzao|cusao|arrombado|arrombada|viado|bicha|desgraca|desgracado|fdp|pqp|vsf|tnc|vtnc|krl|crl|corno|cornudo|vagabunda|vagabundo|piranha|otario|idiota|imbecil|burro|retardado|matar|mate|morra|morrer|morte|assassin|esfaque|atirar|tiro|suicid|estupr|espanc|bater\s+em|quebrar\s+a\s+cara|te\s+pego|vou\s+te)\b/i';
+ check(!preg_match($bad,$normClean),'Mensagem bloqueada: mantenha o respeito no chat (sem palavrões ou violência).');
+ $s['chat'][]=$s['p'][$id]['n'].' • '.$m;$s['chat']=array_slice($s['chat'],-35);saveFile($path,$s);
 }elseif(!in_array($a,['join','poll'])){
  check($a!=='timeout'&&$in['v']===$s['v'],'A partida mudou. Tente de novo.');if(in_array($a,['addBot','removeBot'],true))seatBot($s,$id,$in);else act($s,$id,$in);$dirty=true;
 }
