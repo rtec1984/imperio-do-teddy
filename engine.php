@@ -190,7 +190,8 @@ function seatBot(&$s,$id,$in){
  }
  $level=$in['level'];check(in_array($level,[1,2,3],true)&&count($s['p'])<$s['rules']['max'],'Confira as vagas da sala.');
  $available=array_diff(explode(' ','teddy cherry cindy clara kiara mel'),array_column($s['p'],'d'));
- $d=$available[array_rand($available)];
+ $reqDog=strtolower($in['dog']??'');
+ $d=($reqDog&&in_array($reqDog,$available,true))?$reqDog:$available[array_rand($available)];
  $s['p'][]=['hash'=>'bot-'.bin2hex(random_bytes(12)),'bot'=>$level,'n'=>'IA '.ucfirst($d),'d'=>$d,'cash'=>$s['rules']['cash'],'x'=>0,'out'=>false,'jail'=>0,'free'=>0,'buy'=>0,'block'=>0];
 }
 function worth($s,$i,$k){
