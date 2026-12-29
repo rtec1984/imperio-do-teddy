@@ -91,14 +91,11 @@ function options(i,id){
 function bundle(id){return {cash:+$(id+'cash').value,items:[...modal.querySelectorAll('input[name='+id+']:checked')].map(x=>labels[x.value]?x.value:+x.value)}}
 function itemVal(i,k){
  if(typeof k==='string')return ({free:150,buy:600,block:200})[k]||0
- let b=s.board[k],o=s.own[k],base=b.cost.length===1?600:(b.cost[0]||0)
- if(b.group&&b.cost.length>1){
-  let g=s.board.filter(x=>x.group===b.group).length
-  let owned=s.board.filter((x,idx)=>x.group===b.group&&s.own[idx]&&s.own[idx][0]===i).length
-  if(owned>=g)base*=1.6
-  else if(owned>0)base*=1.2
- }
- return Math.round(base+(o?o[1]*(b.cost[2]||0):0))
+ let b=s.board[k],o=s.own[k],price=b.cost[0]||0
+ if(b.cost.length===1)return 600+(o?o[1]*(b.cost[2]||0):0)
+ let missing=0,have=0
+ s.board.forEach((a,j)=>{if(a.group===b.group){if((s.own[j]?.[0]??-1)===i)have++;else missing++}})
+ return price+(missing===1?300:50*have)+(o?o[1]*(b.cost[2]||0):0)
 }
 function autoTradeMin(){
  let toEl=$('to'),gc=$('givecash'),wc=$('wantcash')
@@ -106,17 +103,18 @@ function autoTradeMin(){
  let to=+toEl.value,target=s.p[to]
  let giveItems=[...modal.querySelectorAll('input[name=give]:checked')].map(x=>labels[x.value]?x.value:+x.value)
  let wantItems=[...modal.querySelectorAll('input[name=want]:checked')].map(x=>labels[x.value]?x.value:+x.value)
- let giveVal=giveItems.reduce((a,k)=>a+itemVal(s.me,k),0)
+ // Avalia AMBOS os lados sob o ponto de vista da IA (igual ao engine.php linha 218)
+ let giveVal=giveItems.reduce((a,k)=>a+itemVal(to,k),0)
  let wantVal=wantItems.reduce((a,k)=>a+itemVal(to,k),0)+(+wc.value||0)
- let lvl=typeof target?.bot==='number'?target.bot:({easy:1,med:2,hard:3}[target?.bot]||0)
- let minTotal=target?.bot?Math.ceil(wantVal*(1+.08*lvl)):0
+ let lvl=typeof target?.bot==='number'?target.bot:0
+ let minTotal=lvl?Math.ceil(wantVal*(1+.08*lvl)):0
  let need=Math.max(0,minTotal-giveVal)
  let maxCash=Math.max(0,s.p[s.me].cash)
- gc.value=target?.bot&&wantVal>0?Math.min(need,maxCash):0
+ gc.value=lvl&&wantVal>0?Math.min(need,maxCash):0
  let hint=$('tradeHint')
  if(hint){
-  hint.textContent=target?.bot&&wantVal>0
-   ?(need>maxCash?`Mínimo estimado: ${money(need)} (seu caixa: ${money(maxCash)})`:`Mínimo negociável preenchido: ${money(need)}`)
+  hint.textContent=lvl&&wantVal>0
+   ?(need>maxCash?`Mínimo exato: ${money(need)} (seu caixa: ${money(maxCash)})`:`Mínimo exato preenchido: ${money(need)}`)
    :''
  }
 }
