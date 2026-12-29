@@ -40,7 +40,12 @@ function draw(){
  s.board.forEach((b,i)=>{let f=$('flag'+i),o=s.own[i];f.textContent=o?title(s.p[o[0]].d)+(o[1]?' '+o[1]+'⌂':''):'';f.style.background=o?colors[o[0]]:''})
  s.p.forEach((q,i)=>{let [x,y]=pos(q.x),all=s.p.filter(a=>a.x===q.x&&!a.out),n=all.indexOf(q);Object.assign($('p'+i).style,{display:q.out?'none':'',left:(x*cell+(cell-6)/2+(n-(all.length-1)/2)*1.5)+'%',top:(y*cell+(cell-7)/2)+'%',zIndex:s.turn===i?5:2})})
  let q=s.p[s.turn],z=s.phase==='jail'?'casinha':s.card
- $('center').innerHTML=`<h2>${s.phase==='jail'?nameOf(s.turn)+' está na Casinha':title(z)}</h2><img src="${art(z)}" onclick="zoom()" alt="Ampliar carta"><div class=dice>${s.dice.map(x=>'⚀⚁⚂⚃⚄⚅'[x-1]).join(' ')}</div><strong>${s.phase==='jail'?'Aluguéis suspensos':esc(s.log[0]||'')}</strong><p>${s.paused?'Partida pausada':s.phase==='over'?'Fim da partida':'Vez de '+nameOf(s.turn)}</p>`
+ let isTileCard=s.board.some(b=>b.name===z)
+ let hideSecret=s.phase!=='jail'&&s.phase!=='over'&&s.turn!==s.me&&!isTileCard&&z
+ let showCard=hideSecret?'interrogacao':z
+ let showTitle=s.phase==='jail'?nameOf(s.turn)+' está na Casinha':hideSecret?'Carta secreta (?)':title(z)
+ let logMsg=s.phase==='jail'?'Aluguéis suspensos':(hideSecret||(s.turn!==s.me&&/Compra Livre|Compra anulada|Anular compra/i.test(s.log[0]||'')))?'Ação secreta':esc(s.log[0]||'')
+ $('center').innerHTML=`<h2>${showTitle}</h2><img src="${art(showCard)}" ${hideSecret?'':'onclick="zoom()"'} alt="${showTitle}"><div class=dice>${s.dice.map(x=>'⚀⚁⚂⚃⚄⚅'[x-1]).join(' ')}</div><strong>${logMsg}</strong><p>${s.paused?'Partida pausada':s.phase==='over'?'Fim da partida':'Vez de '+nameOf(s.turn)}</p>`
 }
 function controls(){
  let q=s.p[s.me],cur=s.p[s.turn],my=s.turn===s.me,ph=s.phase
@@ -387,7 +392,7 @@ let boardZoom=false
 function toggleBoardZoom(){
  boardZoom=!boardZoom
  applyBoardZoom()
- const b=$('zoomBtn');if(b)b.textContent=boardZoom?'🔭 Tabuleiro inteiro':'🔍 Zoom no meu peão'
+ const b=$('zoomBtn');if(b)b.textContent=boardZoom?'🔭 Visão geral':'🔍 Zoom no tabuleiro'
 }
 function applyBoardZoom(){
  const board=$('board');if(!board||!s?.p)return
