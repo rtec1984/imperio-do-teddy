@@ -60,7 +60,7 @@ function land(&$s,$step){
  elseif(isset($s['own'][$x])){
  [$j,$h]=$s['own'][$x];if($j===$i)return;
  $rent=$b['cost'][1+$h]??($sum*$s['rules']['ride']);
- if(!$h&&count($b['cost'])>1&&groupOwned($s,$j,$x))$rent*=2;
+ if(!$h&&groupOwned($s,$j,$x))$rent*=2;
  if($s['p'][$j]['jail']){$s['p'][$j]['stats']['lost']=($s['p'][$j]['stats']['lost']??0)+$rent;note($s,"Sem aluguel • proprietário confinado deixou de receber $$rent.");return;}
  note($s,"Aluguel de $$rent para ".$s['p'][$j]['n']);debt($s,$rent,$j);
  }elseif($b['cost'])$s['phase']='offer';
@@ -125,7 +125,7 @@ function applyMove(&$s,$id,$in){
  foreach(['free','buy','block'] as $key){if($j>=0)$p[$j][$key]+=$q[$key];$q[$key]=0;}
  $q['out']=true;$cash=0;$q['jail']=0;note($s,"$n faliu.");advance($s);return;}
  check(isset($o[$k]));
- if($a==='take'&&$q['buy']>0&&$o[$k][0]!==$t&&!$o[$k][1]&&$cash>=$c[0]){
+ if($a==='take'&&$q['buy']>0&&$o[$k][0]!==$t&&!$o[$k][1]&&!groupOwned($s,$o[$k][0],$k)&&$cash>=$c[0]){
  $j=$o[$k][0];$q['buy']--;if($p[$j]['block']){$p[$j]['block']--;note($s,'Compra anulada!');}
  else{$cash-=$c[0];$p[$j]['cash']+=$c[0];transferStat($s,$t,$j,$c[0]);$o[$k]=[$t,0];note($s,"$n usou Compra Livre.");}return;}
  check($o[$k][0]===$t&&isset($c[2]));
@@ -241,7 +241,7 @@ function decideBot($s,$i){
  if($j===$i&&isset($c[2])&&$h<$l+1&&$money>=$floor+$c[2]&&groupOwned($s,$i,$k)){
  $weight=($c[2+$h]-$c[1+$h])/$c[2];
  if($weight>$best){$best=$weight;$move=['a'=>'build','k'=>$k];}
- }elseif($j!==$i&&!$h&&$p['buy']&&$money>=$floor+$c[0]){
+ }elseif($j!==$i&&!$h&&!groupOwned($s,$j,$k)&&$p['buy']&&$money>=$floor+$c[0]){
  $weight=$l===3?worth($s,$i,$k)/$c[0]:1;
  if($weight>$best){$best=$weight;$move=['a'=>'take','k'=>$k];}
  }}
