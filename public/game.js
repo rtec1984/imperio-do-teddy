@@ -91,7 +91,7 @@ function options(i,id){
 function bundle(id){return {cash:+$(id+'cash').value,items:[...modal.querySelectorAll('input[name='+id+']:checked')].map(x=>labels[x.value]?x.value:+x.value)}}
 function itemVal(i,k){
  if(typeof k==='string')return ({free:150,buy:600,block:200})[k]||0
- let b=s.board[k],o=s.own[k],base=b.cost[0]||0
+ let b=s.board[k],o=s.own[k],base=b.cost.length===1?600:(b.cost[0]||0)
  if(b.group&&b.cost.length>1){
   let g=s.board.filter(x=>x.group===b.group).length
   let owned=s.board.filter((x,idx)=>x.group===b.group&&s.own[idx]&&s.own[idx][0]===i).length
@@ -108,7 +108,7 @@ function autoTradeMin(){
  let wantItems=[...modal.querySelectorAll('input[name=want]:checked')].map(x=>labels[x.value]?x.value:+x.value)
  let giveVal=giveItems.reduce((a,k)=>a+itemVal(s.me,k),0)
  let wantVal=wantItems.reduce((a,k)=>a+itemVal(to,k),0)+(+wc.value||0)
- let lvl=target?.bot?({easy:1,med:2,hard:3}[target.bot]||target.lvl||2):0
+ let lvl=typeof target?.bot==='number'?target.bot:({easy:1,med:2,hard:3}[target?.bot]||0)
  let minTotal=target?.bot?Math.ceil(wantVal*(1+.08*lvl)):0
  let need=Math.max(0,minTotal-giveVal)
  let maxCash=Math.max(0,s.p[s.me].cash)
