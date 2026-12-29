@@ -28,7 +28,7 @@
 @media(max-width:450px){#soundbar{padding:7px;gap:5px}#soundbar button{font-size:12px;padding:7px}#soundbar #fxLevel{max-width:100px}}
 .board.map48{grid-template:repeat(13,minmax(0,1fr))/repeat(13,minmax(0,1fr))}.map48 .center{grid-area:2/2/13/13}#game #leaveRoom,dialog .quitConfirm{background:#702925;color:#fff1dc;border:1px solid #d98770}</style><link rel=stylesheet href="game.css">
 
-<div class="app-header"><a class="brand" href="./"><img src="jogo/00_Emblema_Central_Teddy.jpg" alt="Teddy" width="28" height="28" decoding="sync" fetchpriority="high"><span>Império do Teddy</span></a><span class="header-meta" style="display:inline-flex;align-items:center;gap:10px"><span id="gAuthArea" style="display:inline-flex;align-items:center;gap:8px">
+<div class="app-header"><a class="brand" href="./"><img src="jogo/00_Emblema_Central_Teddy.jpg" alt="Teddy" width="28" height="28" decoding="sync" fetchpriority="high"><span>Império do Teddy</span></a><span class="header-meta" style="display:inline-flex;align-items:center;gap:10px"><span id="gAuthArea" style="display:inline-flex;align-items:center;gap:8px"><small id="gAuthHint" style="color:#d8c8a0;font-size:12px">Opcional · entre para o ranking</small>
   <span id="g_id_onload"
         data-client_id="411676536614-pesauqq4krj3icjb7te7s1s2d52080g2.apps.googleusercontent.com"
         data-callback="onGoogleLogin"
@@ -52,7 +52,8 @@
 <div id=ytBox hidden><div id=ytFrame></div><div class=row><a id=ytOpen target=_blank rel="noopener noreferrer">Abrir no YouTube</a><button class=alt id=ytStop>Fechar player</button></div></div>
 <div class=hero id=home><img class=cover fetchpriority="high" decoding="async" src="jogo/Gemini_Generated_Image_c7277ee2a8f42115.jpeg" alt="Capa Império do Teddy"><section><div class=tag>BRASIL &nbsp; ✦ &nbsp; 2 A 6 JOGADORES</div><h1>Império do Teddy</h1>
 <p>Crie uma sala para jogar contra a IA ou com amigos.</p>
-<label>Seu nome<input id=nick maxlength=20 placeholder="Como quer ser chamado?" style="display:block;width:100%;margin:8px 0 18px"></label>
+<label>Seu nome<input id=nick maxlength=20 placeholder="Como quer ser chamado?" style="display:block;width:100%;margin:8px 0 6px"></label>
+<small id="nickAuthNote" style="display:block;margin:0 0 14px;font-size:12px;line-height:1.35;color:#d8c8a0">Você pode jogar sem login como convidado. <strong>Entrar com Google</strong> é opcional, mas só jogadores logados entram no ranking (usando o nome da conta Google).</small>
 <label>Escolha seu cãozinho</label><div class=dogs id=dogs></div>
 <div class=row><select id=mode aria-label="Duração da partida"><optgroup label="Rápida"><option value=20>Rápida · 20 rodadas</option><option value=-10>Rápida · 10 minutos</option></optgroup><optgroup label="Tradicional"><option selected value=120>Tradicional · 120 rodadas</option><option value=-60>Tradicional · 60 minutos</option></optgroup><option value=0>Completa · até o fim</option></select><select id=scope><option value=0>Privada</option><option value=1>Pública</option></select></div>
 <div id=soundbar>
@@ -81,8 +82,8 @@ async function onGoogleLogin(resp){
     const d = await r.json();
     if(!d.ok) return warn(d.error||'Erro ao entrar com Google');
     localStorage.setItem('teddyAuth', d.token);
-    if($('nick') && !$('nick').value) $('nick').value = d.user.name;
-    renderAuthUser(d.user);
+    if($('nick')){ $('nick').value = d.user.name; $('nick').readOnly = true; $('nick').title = 'Nome vinculado à sua conta Google para o ranking'; }
+    renderAuthUser(d.user); if($('nickAuthNote')) $('nickAuthNote').innerHTML = '✅ Conectado com Google · Suas partidas entram no ranking como <strong>' + d.user.name + '</strong>.';
   }catch(e){ warn('Falha na conexão ao autenticar.'); }
 }
 function renderAuthUser(u){
@@ -101,8 +102,8 @@ function renderAuthUser(u){
     });
     const d = await r.json();
     if(d.ok){
-      if($('nick') && !$('nick').value) $('nick').value = d.user.name;
-      renderAuthUser(d.user);
+      if($('nick')){ $('nick').value = d.user.name; $('nick').readOnly = true; $('nick').title = 'Nome vinculado à sua conta Google para o ranking'; }
+      renderAuthUser(d.user); if($('nickAuthNote')) $('nickAuthNote').innerHTML = '✅ Conectado com Google · Suas partidas entram no ranking como <strong>' + d.user.name + '</strong>.';
     }else localStorage.removeItem('teddyAuth');
   }catch(e){}
 })();
