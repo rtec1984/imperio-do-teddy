@@ -1358,3 +1358,82 @@ body:has(#game .board) #ytPanel {
     z-index: 40 !important;
   }
 }
+
+/* === Correção de especificidade: Gaveta de Áudio + Abas Histórico/Chat === */
+@media (min-width: 1120px) {
+  /* 1. Força a gaveta de áudio a ficar fechada até clicar em "⚙ Áudio" */
+  body:has(#game .board) #roomAudio #soundbar.drawer-closed,
+  body:has(#game .board) #soundbar.drawer-closed {
+    display: none !important;
+  }
+
+  body:has(#game .board) #roomAudio #soundbar:not(.drawer-closed) {
+    display: flex !important;
+    position: fixed !important;
+    top: 48px !important;
+    right: 16px !important;
+    width: 270px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 12px !important;
+    background: #062e28 !important;
+    border: 1px solid #ba9558 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65) !important;
+    z-index: 999 !important;
+  }
+
+  body:has(#game .board) #roomAudio {
+    position: fixed !important;
+    top: 9px !important;
+    right: 170px !important;
+    z-index: 950 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  body:has(#game .board) #audioDrawerToggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 5px 12px !important;
+    font-size: 12px !important;
+    border-radius: 999px !important;
+    background: #114339 !important;
+    border: 1px solid rgba(255, 222, 137, 0.55) !important;
+    color: #ffde89 !important;
+    cursor: pointer !important;
+  }
+
+  /* 2. Força a aba inativa (Histórico ou Chat) a sumir de verdade */
+  body:has(#game .board) .layout > section.tab-hidden {
+    display: none !important;
+  }
+
+  body:has(#game .board) .layout > section:nth-of-type(2):not(.tab-hidden),
+  body:has(#game .board) .layout > section:nth-of-type(3):not(.tab-hidden) {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-area: left !important;
+    height: 100% !important;
+    padding: 48px 10px 10px !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(#game .board) .layout > .left-tabs {
+    grid-area: left !important;
+    align-self: start !important;
+    justify-self: stretch !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    z-index: 40 !important;
+    pointer-events: auto !important;
+  }
+}
