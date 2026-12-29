@@ -822,3 +822,27 @@ body:has(#game .room) #home {
 #game .banner a[href="/"] {
   display: none !important;
 }
+
+/* === Enxuga controles repetitivos durante a partida === */
+body:has(#game .board) #game header h1,
+body:has(#game .board) #game header h2,
+body:has(#game .board) #game header .title,
+body:has(#game .board) #game header a[href="./"],
+body:has(#game .board) #game header a[href="/"] {
+  display: none !important;
+}
+
+/* Compacta #soundbar quando está jogando para subir o tabuleiro */
+body:has(#game .board) #soundbar {
+  padding: 6px 10px !important;
+  margin: 6px auto !important;
+  gap: 6px !important;
+  justify-content: center !important;
+}
+
+/* Evita que a caixa de playlist empurre demais o tabuleiro */
+body:has(#game .board) #ytBox,
+body:has(#game .board) #ytPanel {
+  padding: 8px 12px !important;
+  margin: 4px auto 8px !important;
+}
