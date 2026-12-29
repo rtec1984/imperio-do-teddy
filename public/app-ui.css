@@ -1,0 +1,186 @@
+/* === Império do Teddy · UI App, Header, Footer e Mobile === */
+:root {
+  --teddy-bg: #0b3b2e;
+  --teddy-bg-dark: #07281f;
+  --teddy-gold: #f2c94c;
+  --teddy-gold-soft: rgba(212, 175, 55, 0.35);
+  --teddy-text: #f4efe1;
+  --teddy-safe-top: env(safe-area-inset-top, 0px);
+  --teddy-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html, body {
+  background: var(--teddy-bg);
+  color: var(--teddy-text);
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overflow-x: hidden;
+}
+
+/* Cabeçalho global */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(8px + var(--teddy-safe-top)) 16px 8px;
+  background: rgba(7, 40, 31, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--teddy-gold-soft);
+}
+.app-header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--teddy-gold);
+  text-decoration: none;
+  letter-spacing: 0.2px;
+}
+.app-header .brand img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--teddy-gold-soft);
+  object-fit: cover;
+}
+.app-header .header-meta {
+  font-size: 0.78rem;
+  opacity: 0.85;
+  color: var(--teddy-text);
+}
+
+/* Rodapé global */
+.app-footer {
+  margin-top: 28px;
+  padding: 18px 16px calc(22px + var(--teddy-safe-bottom));
+  text-align: center;
+  font-size: 0.8rem;
+  color: rgba(244, 239, 225, 0.72);
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+  background: rgba(5, 28, 22, 0.55);
+}
+.app-footer a {
+  color: var(--teddy-gold);
+  text-decoration: none;
+}
+
+/* Barra de áudio ("pílula") */
+#soundbar {
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 12px;
+  margin: 10px auto;
+  background: rgba(8, 46, 36, 0.78);
+  border: 1px solid var(--teddy-gold-soft);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  max-width: calc(100% - 20px);
+}
+#soundbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--teddy-text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  border-radius: 999px;
+  cursor: pointer;
+}
+#soundbar input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 96px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  outline: none;
+}
+#soundbar input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--teddy-gold);
+  border: 2px solid var(--teddy-bg);
+}
+
+/* Player do YouTube responsivo */
+iframe[src*="youtube"] {
+  width: 100% !important;
+  max-width: 560px;
+  aspect-ratio: 16 / 9;
+  height: auto !important;
+  border-radius: 12px;
+  border: 1px solid var(--teddy-gold-soft);
+}
+
+/* === Experiência de App no Celular === */
+@media (max-width: 768px) {
+  /* Evita zoom automático no iOS ao focar inputs */
+  input, select, textarea {
+    font-size: 16px !important;
+    min-height: 44px;
+  }
+  button {
+    min-height: 42px;
+  }
+  /* Header interno da sala mais compacto */
+  #game header {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+  /* Layout em coluna única confortável */
+  .layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding: 0 8px !important;
+  }
+  /* Tabuleiro responsivo */
+  #board {
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* Modal estilo Bottom Sheet (cara de app) */
+  dialog {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: auto 0 0 0 !important;
+    border-radius: 20px 20px 0 0 !important;
+    border: 1px solid var(--teddy-gold-soft) !important;
+    border-bottom: none !important;
+    padding: 18px 16px calc(22px + var(--teddy-safe-bottom)) !important;
+    max-height: 86vh !important;
+    overflow-y: auto !important;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5) !important;
+  }
+  #soundbar {
+    border-radius: 16px;
+    width: calc(100% - 16px);
+    padding: 8px 10px;
+  }
+  #soundbar input[type="range"] {
+    flex: 1;
+    min-width: 80px;
+  }
+}

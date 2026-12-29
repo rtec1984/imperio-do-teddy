@@ -93,7 +93,7 @@ function applyMove(&$s,$id,$in){
  if(in_array($a,['accept','reject'])){
  $h=$s['trade'];check($h&&($id===$h['to']||($a==='reject'&&$id===$t)));
  if($a==='accept'){swapAssets($s,$t,$id,$h['give']);swapAssets($s,$id,$t,$h['want']);recover($s,$before);note($s,'Troca concluída.');}
- if($a==='reject'&&empty($in['silent']))note($s,$p[$id]['n'].' recusou a proposta.'.(!empty($in['reason'])?' ('.$in['reason'].')':''));$s['trade']=null;return;}
+ if($a==='reject'&&empty($in['silent']))note($s,$p[$id]['n'].' recusou a proposta.'.(!empty($in['reason'])?' ('.$in['reason'].')':''));if($a==='reject'&&empty($in['silent']))note($s,$p[$id]['n'].' recusou a proposta.'.(!empty($in['reason'])?' ('.$in['reason'].')':''));$s['trade']=null;return;}
  check($id===$t);
  if($a==='timeout'){$s['trade']=null;$a=match($phase){'offer'=>'pass','debt'=>'bankrupt','jail'=>'try',default=>'end'};
  if($phase==='roll'){$phase='end';$s['extra']=false;}}
