@@ -101,7 +101,7 @@ function applyMove(&$s,$id,$in){
  $q=&$p[$t];$cash=&$q['cash'];$n=$q['n'];$before=$cash;
  if($phase==='auction'){
  $u=&$s['auction'];
- if(in_array($a,['bid','autoBid','cancelAuto'],true)){makeOffer($s,$id,$in);return;}
+ if(in_array($a,['bid','autoBid','cancelAuto'],true)){check(($u['seller']??-1)!==$id,'Você não pode dar lance na própria propriedade.');makeOffer($s,$id,$in);return;}
  check($a==='timeout');
  $ak=$u['k']??$q['x'];$seller=$u['seller']??-1;
  if($u['who']>=0){
