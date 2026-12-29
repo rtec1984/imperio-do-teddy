@@ -793,3 +793,32 @@ main:has(#board),
     font-size: 11px;
   }
 }
+
+/* === Limpeza de itens repetitivos (Home vs Sala) === */
+#home label:has(#newList) {
+  display: block !important;
+  width: 100% !important;
+  clear: both !important;
+  margin-top: 12px !important;
+}
+
+#soundbar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+/* Quando já está dentro de uma sala (#game visível), esconde o #home duplicado */
+body:has(#game .banner) #home,
+body:has(#game .board) #home,
+body:has(#game .room) #home {
+  display: none !important;
+}
+
+/* Remove link "Início" duplicado dentro do lobby (já existe "Sair da sala") */
+#game .banner a[href="./"],
+#game .banner a[href="/"] {
+  display: none !important;
+}
