@@ -185,16 +185,22 @@ iframe[src*="youtube"] {
   }
 }
 
-/* Capa do tamanho exato do card no desktop */
+/* Capa da altura do card no desktop sem cortar nem distorcer */
 @media (min-width: 769px) {
+  main {
+    max-width: 1360px !important;
+  }
   .hero {
-    align-items: stretch !important;
+    grid-template-columns: 1.08fr 1fr !important;
+    gap: 36px !important;
+    align-items: center !important;
   }
   .hero .cover {
     width: 100% !important;
-    height: 100% !important;
-    max-height: none !important;
+    height: auto !important;
+    max-height: 88vh !important;
     object-fit: contain !important;
-    border-radius: 20px !important;
+    border-radius: 16px !important;
+    display: block !important;
   }
 }
