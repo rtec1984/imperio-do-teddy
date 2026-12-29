@@ -13,6 +13,7 @@ function route48($old){
  $card=$byName[$name]??['name'=>$name,'cost'=>[],'group'=>'-'];
  if($name==='amazonas')$card['group']='vinho';
  if($name==='rondonia')$card['group']='turquesa';
+ if(in_array($name,['tocantins','roraima','acre'],true))$card['group']='verde';
  $result[]=$card;
  }
  return $result;
