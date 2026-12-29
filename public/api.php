@@ -65,7 +65,7 @@ if($id===false){
  check($s['phase']==='lobby'&&count($s['p'])<$s['rules']['max'],'Sala cheia ou já iniciada.');
  $n=trim($in['name']);$d=$in['dog'];check($n!==''&&strlen($n)<=80&&!in_array($n,array_column($s['p'],'n')),'Escolha outro nome.');
  check(in_array($d,explode(' ','teddy mel cherry cindy clara kiara'),true)&&!in_array($d,array_column($s['p'],'d')),'Este cãozinho já foi escolhido.');
- $id=count($s['p']);$s['p'][]=compact('hash','n','d')+['cash'=>$s['rules']['cash'],'x'=>0,'out'=>false,'jail'=>0,'free'=>0,'buy'=>0,'block'=>0];$dirty=true;
+ $id=count($s['p']);$email=strtolower(trim((string)($in['email']??'')));$s['p'][]=compact('hash','n','d')+['email'=>$email,'cash'=>$s['rules']['cash'],'x'=>0,'out'=>false,'jail'=>0,'free'=>0,'buy'=>0,'block'=>0];$dirty=true;
 }elseif(expireGame($s)){$dirty=true;}elseif($a==='withdraw'){
  withdrawPlayer($s,$id);$s['v']++;saveFile($path,$s);send(['closed'=>true,'code'=>$code]);
 }elseif(!$s['paused']&&!in_array($s['phase'],['lobby','over'])&&time()>=$s['until']){

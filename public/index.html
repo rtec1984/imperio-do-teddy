@@ -67,7 +67,7 @@
 const $=id=>document.getElementById(id),dogsList='teddy cherry cindy clara kiara mel'.split(' ');let dog='teddy';
 function choose(d){dog=d;$('dogs').innerHTML=dogsList.map(x=>'<button class="'+(x===dog?'chosen':'')+'" onclick="choose(this.value);portrait(this.value)" value="'+x+'"><img src="jogo/'+x+'.png">'+x[0].toUpperCase()+x.slice(1)+'</button>').join('')}
 choose(dog);$('code').value=location.hash.slice(1)
-</script><script src="game.js?v=24" defer></script>
+</script><script src="game.js?v=25" defer></script>
 <footer class="app-footer">© <span id="teddyYear"></span> Império do Teddy · Feito por <a href="https://desenvolvedores.dev.br" target="_blank" rel="noopener">DEV – Desenvolvedores</a></footer>
 <script>document.getElementById("teddyYear").textContent=new Date().getFullYear();</script>
 
@@ -81,7 +81,7 @@ async function onGoogleLogin(resp){
     });
     const d = await r.json();
     if(!d.ok) return warn(d.error||'Erro ao entrar com Google');
-    localStorage.setItem('teddyAuth', d.token);
+    localStorage.setItem('teddyAuth', d.token); if(d.user?.email) localStorage.setItem('teddyEmail', d.user.email);
     if($('nick')){ $('nick').value = d.user.name; $('nick').readOnly = true; $('nick').title = 'Nome vinculado à sua conta Google para o ranking'; }
     renderAuthUser(d.user); if($('nickAuthNote')) $('nickAuthNote').innerHTML = '✅ Conectado com Google · Suas partidas entram no ranking como <strong>' + d.user.name + '</strong>.';
   }catch(e){ warn('Falha na conexão ao autenticar.'); }
@@ -102,6 +102,7 @@ function renderAuthUser(u){
     });
     const d = await r.json();
     if(d.ok){
+      if(d.user?.email) localStorage.setItem('teddyEmail', d.user.email);
       if($('nick')){ $('nick').value = d.user.name; $('nick').readOnly = true; $('nick').title = 'Nome vinculado à sua conta Google para o ranking'; }
       renderAuthUser(d.user); if($('nickAuthNote')) $('nickAuthNote').innerHTML = '✅ Conectado com Google · Suas partidas entram no ranking como <strong>' + d.user.name + '</strong>.';
     }else localStorage.removeItem('teddyAuth');
