@@ -197,12 +197,13 @@ function showRank(){
  modal.className='wide'
 }
 function medals(r=null){
- show(`<h2>Títulos e prêmios</h2><p>As medalhas são individuais e não alteram o saldo.</p><div class=badges>${badgeHTML(r||{games:0,rounds:0,wins:0,cash:0,seconds:0,jail:0,lost:0,props:{}})}</div><button onclick="showRank()">Voltar ao ranking</button>`);modal.className='wide'
+ show(`<h2>Títulos e prêmios</h2><p>As medalhas são individuais e não alteram o saldo. Veja seu progresso real entrando em <b>Ranking → Detalhes</b>.</p><div class=badges>${badgeHTML(r||{games:0,rounds:0,wins:0,cash:0,seconds:0,jail:0,lost:0,props:{}},!r)}</div><button onclick="showRank()">Voltar ao ranking</button>`);modal.className='wide'
 }
-function badgeHTML(r){
+function badgeHTML(r,catalog=false){
  return badges(r).map(([n,v,target,desc,bad,tip=''])=>{
  let cur=Math.min(Math.max(0,v),target)
  let fmt=x=>desc.includes('horas')?(x/3600).toLocaleString('pt-BR',{maximumFractionDigits:2}):desc.startsWith('em ')?money(x):x
+ if(catalog)return `<div><b>${n}</b><small style="color:#ffe38f">Meta: ${desc.startsWith('10 ')?desc:fmt(target)+' '+desc}</small><small style="color:#c8d8d0">${tip}</small></div>`
  let foot=v>=target?'Conquista concluída ✓':tip
  return `<div class="${v>=target?'earned '+(bad?'odd':''):''}"><b>${n}</b><small>${desc.startsWith('10 ')?desc:fmt(cur)+' / '+fmt(target)+' '+desc}</small><progress max="${target}" value="${cur}"></progress><small style="color:${v>=target?'#ffe38f':'#c8d8d0'}">${foot}</small></div>`}).join('')
 }
