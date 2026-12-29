@@ -379,3 +379,57 @@ main, .container, #app {
     flex: 1 1 100%;
   }
 }
+
+/* === Layout Fixo em 2 Colunas (v14) === */
+main, .container, #app {
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding: 20px 16px 32px !important;
+  display: grid !important;
+  grid-template-columns: minmax(300px, 460px) minmax(340px, 1fr) !important;
+  gap: 24px !important;
+  align-items: start !important;
+  box-sizing: border-box !important;
+}
+
+/* Mantém os blocos diretos organizados sem quebrar as 2 colunas */
+main > *, .container > *, #app > * {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Se o .lobby/.hero estiver dentro de main, desdobra os filhos direto na grade de 2 colunas */
+.lobby, .hero, .home-grid {
+  display: contents !important;
+}
+
+/* Garante que a capa ocupe a coluna esquerda inteira sem estourar */
+.cover {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 76vh !important;
+  object-fit: contain !important;
+  border-radius: 16px !important;
+}
+
+/* Barra de som e playlist ficam compactas e alinhadas */
+.audio-bar, .sound-bar, #playlistBox, #youtubeBox, .room-card, .waiting-room, #room {
+  grid-column: span 1 !important;
+  padding: 18px !important;
+  border-radius: 16px !important;
+}
+
+/* No celular volta para 1 coluna limpa */
+@media (max-width: 860px) {
+  main, .container, #app {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+  .lobby, .hero, .home-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+}
