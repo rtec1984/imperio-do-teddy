@@ -1478,3 +1478,53 @@ body:has(#game .board) #ytPanel {
     pointer-events: none !important;
   }
 }
+
+/* === Etapa 1: Move Efeitos / Volume / Testar dados / Playlist para o lado de "Desistir" === */
+@media (min-width: 1120px) {
+  body:has(#game .board) #roomAudio,
+  body:has(#game .board) #audioDrawerToggle {
+    display: none !important;
+  }
+
+  body:has(#game .board) #game header {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  body:has(#game .board) #game header #soundbar,
+  body:has(#game .board) #game header #soundbar.drawer-closed {
+    display: inline-flex !important;
+    position: static !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    width: auto !important;
+    margin: 0 0 0 8px !important;
+    padding: 0 !important;
+    gap: 6px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  body:has(#game .board) #game header #soundbar button {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+  }
+
+  body:has(#game .board) #game header #soundbar #fxLevel {
+    width: 80px !important;
+    min-width: 60px !important;
+    flex: 0 0 auto !important;
+    margin: 0 2px !important;
+  }
+
+  body:has(#game .board) #game header #soundbar #ytToggle {
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+  }
+}

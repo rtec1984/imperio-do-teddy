@@ -572,3 +572,16 @@ window.addEventListener('resize',updateDockUI)
 
   setInterval(setupCompactUI, 600);
 })();
+
+/* === Etapa 1: Anexa #soundbar direto no cabeçalho ao lado de Desistir === */
+(function () {
+  function moveAudioToHeader() {
+    if (window.innerWidth < 1120) return;
+    const header = document.querySelector('#game header');
+    const sb = document.getElementById('soundbar');
+    if (!header || !sb || sb.parentElement === header) return;
+    sb.classList.remove('drawer-closed');
+    header.appendChild(sb);
+  }
+  setInterval(moveAudioToHeader, 500);
+})();
