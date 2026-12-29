@@ -103,7 +103,14 @@ function applyMove(&$s,$id,$in){
  $u=&$s['auction'];
  if(in_array($a,['bid','autoBid','cancelAuto'],true)){makeOffer($s,$id,$in);return;}
  check($a==='timeout');
- if($u['who']>=0){$p[$u['who']]['cash']-=$u['price'];transferStat($s,$u['who'],-1,$u['price']);$o[$q['x']]=[$u['who'],0];note($s,$p[$u['who']]['n'].' venceu o leilão por $'.$u['price']);}
+ $ak=$u['k']??$q['x'];$seller=$u['seller']??-1;
+ if($u['who']>=0){
+  $p[$u['who']]['cash']-=$u['price'];
+  transferStat($s,$u['who'],$seller,$u['price']);
+  if($seller>=0)$p[$seller]['cash']+=$u['price'];
+  $o[$ak]=[$u['who'],0];
+  note($s,$p[$u['who']]['n'].' venceu o leilão de '.str_replace('_',' ',$s['board'][$ak]['name']).' por $'.$u['price'].'.');
+ }elseif($seller>=0){note($s,'Ninguém deu lance; '.str_replace('_',' ',$s['board'][$ak]['name']).' continua com '.$p[$seller]['n'].'.');}
  else note($s,'Leilão encerrado sem lances.');
  advance($s);return;
  }
@@ -156,7 +163,20 @@ function applyMove(&$s,$id,$in){
  if($a==='take'&&$q['buy']>0&&$o[$k][0]!==$t&&!$o[$k][1]&&!groupOwned($s,$o[$k][0],$k)&&$cash>=$c[0]){
  $j=$o[$k][0];$q['buy']--;if($p[$j]['block']){$p[$j]['block']--;note($s,'Compra anulada!');}
  else{$cash-=$c[0];$p[$j]['cash']+=$c[0];transferStat($s,$t,$j,$c[0]);$o[$k]=[$t,0];note($s,"$n usou Compra Livre.");}return;}
- check($o[$k][0]===$t&&isset($c[2]));
+ if($a==='sellProp'){
+ check($o[$k][0]===$t&&!$o[$k][1],'Venda as casas antes de vender a propriedade.');
+ $val=intdiv($c[0],2);$cash+=$val;transferStat($s,-1,$t,$val);unset($o[$k]);
+ note($s,"$n vendeu ".str_replace('_',' ',$b['name'])." ao banco por $$val.");
+ recover($s,$before);return;
+}
+if($a==='auctionProp'){
+ check($o[$k][0]===$t&&!$o[$k][1],'Venda as casas antes de leiloar a propriedade.');
+ $s['auction']=['price'=>(int)ceil($c[0]/2)-1,'who'=>-1,'k'=>$k,'seller'=>$t];
+ $phase='auction';$s['until']=time()+25;
+ note($s,"$n colocou ".str_replace('_',' ',$b['name'])." em leilão!");
+ return;
+}
+check($o[$k][0]===$t&&isset($c[2]));
  if($a==='build'){check(groupOwned($s,$t,$k),'Complete o grupo da mesma cor.');check($o[$k][1]<4&&$cash>=$c[2]);$cash-=$c[2];transferStat($s,$t,-1,$c[2]);$o[$k][1]++;return;}
  check($a==='sell'&&$o[$k][1]>0);$cash+=intdiv($c[2],2);transferStat($s,-1,$t,intdiv($c[2],2));$o[$k][1]--;recover($s,$before);
 }

@@ -67,7 +67,7 @@
 const $=id=>document.getElementById(id),dogsList='teddy cherry cindy clara kiara mel'.split(' ');let dog='teddy';
 function choose(d){dog=d;$('dogs').innerHTML=dogsList.map(x=>'<button class="'+(x===dog?'chosen':'')+'" onclick="choose(this.value);portrait(this.value)" value="'+x+'"><img src="jogo/'+x+'.png">'+x[0].toUpperCase()+x.slice(1)+'</button>').join('')}
 choose(dog);$('code').value=location.hash.slice(1)
-</script><script src="game.js?v=20" defer></script>
+</script><script src="game.js?v=21" defer></script>
 <footer class="app-footer">© <span id="teddyYear"></span> Império do Teddy · Feito por <a href="https://desenvolvedores.dev.br" target="_blank" rel="noopener">DEV – Desenvolvedores</a></footer>
 <script>document.getElementById("teddyYear").textContent=new Date().getFullYear();</script>
 
