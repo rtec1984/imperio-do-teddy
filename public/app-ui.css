@@ -184,3 +184,17 @@ iframe[src*="youtube"] {
     min-width: 80px;
   }
 }
+
+/* Capa do tamanho exato do card no desktop */
+@media (min-width: 769px) {
+  .hero {
+    align-items: stretch !important;
+  }
+  .hero .cover {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    border-radius: 20px !important;
+  }
+}
