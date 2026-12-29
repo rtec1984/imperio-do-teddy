@@ -207,7 +207,7 @@ function profile(i){
  let r=ranking[i],props=Object.entries(r.props).sort((a,b)=>b[1]-a[1]),dogs=Object.entries(r.dogs||{}).sort((a,b)=>b[1]-a[1]),earned=badges(r).filter(b=>b[1]>=b[2])
  let stats={'Jogos':r.games,'Vitórias':r.wins,'Rodadas':r.rounds,'Caixa acumulado':money(r.cash),'Maior pagamento feito':money(r.paid),'Maior recebimento':money(r.received),'Tempo jogado':Math.floor(r.seconds/3600)+'h '+Math.floor(r.seconds%3600/60)+'min '+r.seconds%60+'s','Confinamentos':r.jail,'Aluguéis perdidos':money(r.lost),'Medalhas':earned.length}
  show(`<div class=profile><img src="${art(r.dog)}"><div><h2>${esc(r.name)}</h2>${earned.map(b=>b[0]).join(' · ')||'Em busca da primeira medalha'}</div></div><div class=stats>${Object.entries(stats).map(([k,v])=>`<div><small>${k}</small><strong>${v}</strong></div>`).join('')}</div>
- <h3>Mascotes mais utilizados</h3>${dogs.map(([k,v])=>`<p style="display:flex;align-items:center;gap:8px;margin:4px 0"><img src="${art(k)}" alt="${title(k)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid #ffd766"><span>${title(k)} · <strong>${v}×</strong></span></p>`).join('')||'Nenhum mascote registrado.'}<h3>Propriedades mais conquistadas</h3>${props.map(([k,v])=>`<p>${title(k)} · ${v}×</p>`).join('')||'Nenhuma aquisição registrada.'}
+ <h3>Mascotes mais utilizados</h3>${dogs.length?`<div class=dog-featured><img src="${art(dogs[0][0])}" alt="${title(dogs[0][0])}"><div><strong>${title(dogs[0][0])} · ${dogs[0][1]}×</strong><small>Mais utilizado</small></div></div>`+(dogs.length>1?`<div class=dog-grid>${dogs.slice(1).map(([k,v])=>`<div class=dog-item><img src="${art(k)}" alt="${title(k)}"><span><b>${title(k)}</b><br>${v}×</span></div>`).join('')}</div>`:''):'<p>Nenhum mascote registrado.</p>'}<h3>Propriedades mais conquistadas</h3>${props.map(([k,v])=>`<p>${title(k)} · ${v}×</p>`).join('')||'Nenhuma aquisição registrada.'}
  <p class=caption>Pagamentos incluem transações com o banco e jogadores. O tempo exclui pausas e períodos após a eliminação.</p><h3>Títulos e prêmios</h3><div class=badges>${badgeHTML(r)}</div><button onclick="showRank()">Voltar ao ranking</button>`)
  modal.className='wide';modal.scrollTop=0
 }
@@ -370,4 +370,22 @@ function startTreatRain(){
  }
  document.body.appendChild(box)
  setTimeout(()=>box.remove(),6500)
+}
+
+let boardZoom=false
+function toggleBoardZoom(){
+ boardZoom=!boardZoom
+ applyBoardZoom()
+ const b=$('zoomBtn');if(b)b.textContent=boardZoom?'🔭 Tabuleiro inteiro':'🔍 Zoom no meu peão'
+}
+function applyBoardZoom(){
+ const board=$('board');if(!board||!s?.p)return
+ if(!boardZoom){board.style.transform='';board.style.transformOrigin='50% 50%';return}
+ const q=s.p[s.me];if(!q)return
+ const [gx,gy]=pos(q.x),cells=s.board.length===48?13:11
+ const px=Math.max(0,Math.min(100,((gx+0.5)/cells)*100))
+ const py=Math.max(0,Math.min(100,((gy+0.5)/cells)*100))
+ const scale=window.innerWidth<720?2.1:1.55
+ board.style.transformOrigin=px+'% '+py+'%'
+ board.style.transform='scale('+scale+')'
 }

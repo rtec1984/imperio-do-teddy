@@ -654,3 +654,79 @@ main:has(#board),
     gap: 6px !important;
   }
 }
+
+/* === Mascotes mais utilizados no perfil === */
+.dog-featured {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  margin: 8px 0 10px;
+  border-radius: 12px;
+  background: rgba(255, 215, 102, 0.10);
+  border: 1px solid rgba(255, 215, 102, 0.45);
+}
+.dog-featured img {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffd766;
+  flex-shrink: 0;
+}
+.dog-featured strong {
+  display: block;
+  font-size: 17px;
+  color: #ffe38f;
+}
+.dog-featured small {
+  color: #d8e6df;
+  font-size: 13px;
+}
+
+.dog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.dog-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.dog-item img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #ffd766;
+  flex-shrink: 0;
+}
+.dog-item span {
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+/* === Zoom focado no jogador no tabuleiro === */
+#boardWrapZoom {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+#board {
+  transition: transform 0.35s ease;
+  transform-origin: 50% 50%;
+}
+#zoomBtn {
+  position: sticky;
+  top: 6px;
+  z-index: 30;
+  font-size: 12px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+}
