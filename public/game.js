@@ -44,7 +44,7 @@ function draw(){
 }
 function controls(){
  let q=s.p[s.me],cur=s.p[s.turn],my=s.turn===s.me,ph=s.phase
- if(s.paused)return 'Partida salva e pausada.'
+ if(s.paused)return s.p.filter(x=>!x.bot&&!x.left).length>=2?'Partida pausada (tempo restante de pausa será descontado).':'Partida salva e pausada.'
  if(ph==='over')return '<h2>Resultado final</h2>'+Object.entries(s.scores).sort((a,b)=>b[1]-a[1]).map(([i,v])=>`<p>${v===Math.max(...Object.values(s.scores))?'🏆 ':''}${nameOf(i)} · ${money(v)}</p>`).join('')
  if(q.out)return 'Você está assistindo à partida.'
  if(ph==='auction'){
@@ -66,7 +66,8 @@ function render(){
  $('game').innerHTML=`<section class=banner><img src="jogo/00_Emblema_Central_Teddy.jpg"><h2>Sala ${s.code}</h2><p>${durationText(s)} · ${s.rules.seconds}s · ${money(s.rules.cash)} por jogador</p>${players()}${botUI()}<div class=row><button onclick="link()">Copiar convite</button>${s.me===0&&s.p.length>1?btn('start','Iniciar partida'):'Aguardando jogadores'}</div><a href="./">Início</a></section>`;return}
  if(!$('board'))$('game').innerHTML=`<header><h2>Império do Teddy</h2><span id=round></span><b id=timer></b><span id=clock></span><button class=alt onclick="link()">${s.code} · Copiar</button><span id=pause></span><a href="./">Início</a></header><div class=layout><div class=board id=board></div><section><div class=controls id=controls></div><div id=players></div><details open><summary>Meus bens e cartas</summary><div id=assets></div></details><small>Toque em uma casa do tabuleiro para ver a carta e as ações.</small></section><section><h3>Histórico</h3><div class=log id=log></div></section><section><h3>Conversa</h3><div id=chatlog class=log></div><form class=chat onsubmit="event.preventDefault();play('chat',{text:$('text').value});$('text').value=''"><input id=text maxlength=150 required placeholder="Mensagem"><button>Enviar</button></form></section></div>`
  $('round').textContent='Rodada '+s.round+(s.limit?' / '+s.limit:'')
- $('pause').innerHTML=s.me===(s.host??0)&&s.phase!=='over'?btn('pause',s.paused?'Retomar':'Salvar e pausar'):''
+ const pvp=s.p.filter(x=>!x.bot&&!x.left).length>=2,pUsed=s.pauseCount||0,pLeft=Math.max(0,300-(s.pauseSeconds||0)-(s.paused&&s.stopped?Math.floor((s.now||Date.now()/1000)-s.stopped):0)),pm=String(Math.floor(pLeft/60)).padStart(2,'0')+':'+String(pLeft%60).padStart(2,'0')
+ $('pause').innerHTML=s.me===(s.host??0)&&s.phase!=='over'?(pvp?(s.paused?btn('pause','Retomar ('+pm+')'):(pUsed<3&&pLeft>0?btn('pause','Pausar ('+(3-pUsed)+'x · '+pm+')'):'<small style="color:#d8c8a0">Sem pausas</small>')):btn('pause',s.paused?'Retomar':'Salvar e pausar')):''
  updateTimer();$('players').innerHTML=players();$('controls').innerHTML=controls();$('log').innerHTML=s.log.map(l=>'<div>'+esc(l)+'</div>').join('')
  let q=s.p[s.me];$('assets').innerHTML=`<small>Saída ${q.free} · Compra livre ${q.buy} · Bloqueio ${q.block}</small><br>`+estates(s.me)
  draw()

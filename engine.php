@@ -79,7 +79,19 @@ function applyMove(&$s,$id,$in){
  foreach($p as $i=>$q){$v[$i]=roll($s);note($s,$q['n'].' tirou '.$v[$i].' na ordem inicial.');}
  arsort($v);$s['order']=array_keys($v);$s['idx']=0;$t=$s['order'][0];startTurn($s);return;}
  check(!in_array($phase,['over','lobby']));
- if($a==='pause'){check($id===($s['host']??0));if($s['paused']){$s['until']=time()+$s['left'];$s['paused']=false;}else{$s['left']=max(1,$s['until']-time());$s['paused']=true;}return;}
+ if($a==='pause'){
+ check($id===($s['host']??0));
+ if($s['paused']){$s['until']=time()+$s['left'];$s['paused']=false;}
+ else{
+  if(isPvp($s)){
+   check(($s['pauseCount']??0)<3,'Limite de 3 pausas atingido neste modo.');
+   check(pauseLeft($s)>0,'Tempo total de pausa (5 min) esgotado.');
+   $s['pauseCount']=($s['pauseCount']??0)+1;
+  }
+  $s['left']=max(1,$s['until']-time());$s['paused']=true;
+ }
+ return;
+}
  check(!$s['paused']&&!$p[$id]['out']);
  $q=&$p[$t];$cash=&$q['cash'];$n=$q['n'];$before=$cash;
  if($phase==='auction'){
@@ -153,7 +165,20 @@ function elapsedGame($s){
  if(!isset($s['started']))return 0;
  return max(0,($s['finished']??$s['stopped']??time())-$s['started']-($s['pauseSeconds']??0));
 }
+function isPvp($s){
+ $h=0;foreach($s['p'] as $q)if(empty($q['bot'])&&empty($q['left']))$h++;
+ return $h>=2;
+}
+function pauseLeft($s){
+ $used=($s['pauseSeconds']??0)+($s['paused']&&isset($s['stopped'])?time()-$s['stopped']:0);
+ return max(0,300-$used);
+}
 function expireGame(&$s){
+ if(isPvp($s)&&$s['paused']&&!in_array($s['phase'],['lobby','over'])&&pauseLeft($s)<=0){
+  $s['pauseSeconds']=300;unset($s['stopped']);$s['until']=time()+($s['left']??$s['rules']['seconds']);$s['paused']=false;
+  note($s,'Tempo total de pausa (5 min) esgotado. Partida retomada!');
+  return true;
+ }
  if(empty($s['duration'])||$s['paused']||in_array($s['phase'],['lobby','over'])||elapsedGame($s)<$s['duration'])return false;
  $s['finished']=$s['started']+($s['pauseSeconds']??0)+$s['duration'];
  $s['trade']=null;$s['phase']='over';
