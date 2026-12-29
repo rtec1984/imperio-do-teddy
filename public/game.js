@@ -170,23 +170,25 @@ function portrait(d,i){fx('card');
 }
 function badges(r){
  const purchases=Object.values(r.props).reduce((v,n)=>v+n,0)
- const winTier=r.wins<3?['🥇 Dono do tabuleiro',r.wins,3,'vitórias']:['👑 Imperador',r.wins,10,'vitórias']
+ const winTier=r.wins<3
+  ?['🥇 Dono do tabuleiro',r.wins,3,'vitórias',false,'Vença 3 partidas no total.']
+  :['👑 Imperador',r.wins,10,'vitórias',false,'Vença 10 partidas no total.']
  return [
- ['🐾 Primeiros passos',r.games,1,'partida concluída'],
+ ['🐾 Primeiros passos',r.games,1,'partida concluída',false,'Termine sua primeira partida.'],
  winTier,
- ['🗺️ Explorador',r.rounds,100,'rodadas jogadas'],
- ['🏘️ Colecionador',purchases,25,'aquisições'],
- ['💎 Grande fortuna',r.cash,25000,'em caixa acumulado'],
- ['⏳ Veterano',r.seconds,18000,'horas de jogo'],
- ['💬 Bom de papo',r.chat||0,20,'mensagens no chat'],
- ['⏱️ Relógio suíço',r.cleanGames||0,3,'partidas sem advertência'],
- ['🔨 Rei do leilão',r.auctions||0,3,'leilões vencidos'],
- ['🛑 Corta-prazer',r.blocks||0,1,'compra anulada'],
- ['🦈 Tubarão dos negócios',r.steals||0,3,'compras livres usadas'],
- ['🏗️ Construtor nato',r.builds||0,10,'casas construídas'],
- ['🏠 Inquilino da Casinha',r.jail,5,'confinamentos',true],
- ['🪙 Aluguel evaporado',r.lost,1000,'em aluguéis perdidos na Casinha',true],
- ['🔑 Morador permanente',Math.min(1,r.jail/10,r.lost/2500),1,'10 confinamentos e $ 2.500 perdidos',true]]
+ ['🗺️ Explorador',r.rounds,100,'rodadas jogadas',false,'Some 100 rodadas em partidas concluídas.'],
+ ['🏘️ Colecionador',purchases,25,'aquisições',false,'Compre 25 propriedades ou transportes.'],
+ ['💎 Grande fortuna',r.cash,25000,'em caixa acumulado',false,'Acumule $ 25.000 somando saldos finais.'],
+ ['⏳ Veterano',r.seconds,18000,'horas de jogo',false,'Jogue por 5 horas (sem contar pausas).'],
+ ['💬 Bom de papo',r.chat||0,20,'mensagens no chat',false,'Envie 20 mensagens respeitosas no chat.'],
+ ['⏱️ Relógio suíço',r.cleanGames||0,3,'partidas sem advertência',false,'Conclua 3 partidas sem estourar o tempo.'],
+ ['🔨 Rei do leilão',r.auctions||0,3,'leilões vencidos',false,'Arremate 3 propriedades em leilão.'],
+ ['🛑 Corta-prazer',r.blocks||0,1,'compra anulada',false,'Use a carta Anular compra contra alguém.'],
+ ['🦈 Tubarão dos negócios',r.steals||0,3,'compras livres usadas',false,'Tome 3 propriedades com Compra livre.'],
+ ['🏗️ Construtor nato',r.builds||0,10,'casas construídas',false,'Construa 10 casas no tabuleiro.'],
+ ['🏠 Inquilino da Casinha',r.jail,5,'confinamentos',true,'Vá para a Casinha 5 vezes.'],
+ ['🪙 Aluguel evaporado',r.lost,1000,'em aluguéis perdidos na Casinha',true,'Perca $ 1.000 em aluguéis na Casinha.'],
+ ['🔑 Morador permanente',Math.min(1,r.jail/10,r.lost/2500),1,'10 confinamentos e $ 2.500 perdidos',true,'Cumpra os dois recordes na Casinha.']]
 }
 function showRank(){
  show(`<h2>🏆 Ranking</h2><p class=caption>Partidas concluídas · classificação por vitórias, caixa e rodadas. Toque no nome para ver os detalhes.</p>
@@ -198,10 +200,11 @@ function medals(r=null){
  show(`<h2>Títulos e prêmios</h2><p>As medalhas são individuais e não alteram o saldo.</p><div class=badges>${badgeHTML(r||{games:0,rounds:0,wins:0,cash:0,seconds:0,jail:0,lost:0,props:{}})}</div><button onclick="showRank()">Voltar ao ranking</button>`);modal.className='wide'
 }
 function badgeHTML(r){
- return badges(r).map(([n,v,target,desc,bad])=>{
+ return badges(r).map(([n,v,target,desc,bad,tip=''])=>{
  let cur=Math.min(Math.max(0,v),target)
  let fmt=x=>desc.includes('horas')?(x/3600).toLocaleString('pt-BR',{maximumFractionDigits:2}):desc.startsWith('em ')?money(x):x
- return `<div class="${v>=target?'earned '+(bad?'odd':''):''}"><b>${n}</b><small>${desc.startsWith('10 ')?desc:fmt(cur)+' / '+fmt(target)+' '+desc}</small><progress max="${target}" value="${cur}"></progress><small>${v>=target?'Conquista concluída ✓':'Em progresso'}</small></div>`}).join('')
+ let foot=v>=target?'Conquista concluída ✓':tip
+ return `<div class="${v>=target?'earned '+(bad?'odd':''):''}"><b>${n}</b><small>${desc.startsWith('10 ')?desc:fmt(cur)+' / '+fmt(target)+' '+desc}</small><progress max="${target}" value="${cur}"></progress><small style="color:${v>=target?'#ffe38f':'#c8d8d0'}">${foot}</small></div>`}).join('')
 }
 function profile(i){
  let r=ranking[i],props=Object.entries(r.props).sort((a,b)=>b[1]-a[1]),dogs=Object.entries(r.dogs||{}).sort((a,b)=>b[1]-a[1]),earned=badges(r).filter(b=>b[1]>=b[2])
