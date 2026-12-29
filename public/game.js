@@ -193,7 +193,8 @@ function profile(i){
 
 function botUI(){
  if(s.me!==0||s.p.length>=s.rules.max)return ''
- return `<div class=row><select id=level aria-label="Dificuldade da IA"><option value=1>IA · Fácil</option><option value=2 selected>IA · Média</option><option value=3>IA · Difícil</option></select><button onclick="play('addBot',{level:+$('level').value})">Adicionar IA</button></div><small>Jogue sozinho contra a IA ou convide amigos para as vagas restantes. Cada adversário joga com as mesmas regras.</small>`
+ const dogs=['teddy','cherry','cindy','clara','kiara','mel'].filter(d=>!s.p.some(q=>q.d===d))
+ return `<div class=row><select id=botDog aria-label="Personagem da IA">${dogs.map(d=>'<option value='+d+'>'+title(d)+'</option>').join('')}</select><select id=level aria-label="Dificuldade da IA"><option value=1>IA · Fácil</option><option value=2 selected>IA · Média</option><option value=3>IA · Difícil</option></select><button onclick="play('addBot',{level:+$('level').value,dog:$('botDog')?.value||''})">Adicionar IA</button></div><small>Jogue sozinho contra a IA ou convide amigos para as vagas restantes. Cada adversário joga com as mesmas regras.</small>`
 }
 let ac,master,shownList
 const level=$('fxLevel'),mute=$('muteFx')
