@@ -185,7 +185,7 @@ function badges(r){
 function showRank(){
  show(`<h2>🏆 Ranking</h2><p class=caption>Partidas concluídas · classificação por vitórias, caixa e rodadas. Toque no nome para ver os detalhes.</p>
  ${ranking.length?`<div class=scroll><table><thead><tr><th>Jogador</th><th>Jogos</th><th>Rodadas</th><th>Vitórias</th><th>Caixa total</th><th>Perfil</th></tr></thead><tbody>${ranking.map((r,i)=>`<tr><td><button class=alt onclick="profile(${i})">${i+1}. ${esc(r.name)}</button></td><td>${r.games}</td><td>${r.rounds}</td><td>${r.wins}</td><td>${money(r.cash)}</td><td><button onclick="profile(${i})">Detalhes</button></td></tr>`).join('')}</tbody></table></div>`:'<p>A primeira partida concluída abre o ranking.</p>'}
- <p class=caption>O caixa total soma os saldos finais. Cada perfil é vinculado ao navegador usado para jogar. Estatísticas detalhadas começam nesta atualização.</p><button class=alt onclick="medals()">Ver títulos e prêmios</button>`)
+ <p class=caption>O caixa total soma os saldos finais. Jogadores logados com Google têm o histórico unificado pelo e-mail. Estatísticas detalhadas começam nesta atualização.</p><button class=alt onclick="medals()">Ver títulos e prêmios</button>`)
  modal.className='wide'
 }
 function medals(r=null){
