@@ -528,3 +528,46 @@ window.addEventListener('resize',updateDockUI)
     updateTrackName();
   }, 800);
 })();
+
+/* === Gaveta compacta de Áudio (ícone ⚙) + Abas Histórico/Chat === */
+(function () {
+  function setupCompactUI() {
+    const ra = document.getElementById('roomAudio');
+    const sb = document.getElementById('soundbar');
+    if (ra && sb && !document.getElementById('audioDrawerToggle')) {
+      const btn = document.createElement('button');
+      btn.id = 'audioDrawerToggle';
+      btn.type = 'button';
+      btn.className = 'alt';
+      btn.title = 'Efeitos sonoros e Playlist';
+      btn.textContent = '⚙ Áudio';
+      sb.classList.add('drawer-closed');
+      btn.onclick = () => sb.classList.toggle('drawer-closed');
+      ra.insertBefore(btn, sb);
+    }
+
+    const layout = document.querySelector('#game .layout');
+    if (!layout || window.innerWidth < 1120 || layout.querySelector('.left-tabs')) return;
+    const histSec = layout.querySelector('section:nth-of-type(2)');
+    const chatSec = layout.querySelector('section:nth-of-type(3)');
+    if (!histSec || !chatSec) return;
+
+    const tabs = document.createElement('div');
+    tabs.className = 'left-tabs';
+    tabs.innerHTML = '<button type="button" class="active" data-t="hist">📜 Histórico</button><button type="button" data-t="chat">💬 Chat</button>';
+    layout.appendChild(tabs);
+
+    const setTab = (t) => {
+      histSec.classList.toggle('tab-hidden', t !== 'hist');
+      chatSec.classList.toggle('tab-hidden', t !== 'chat');
+      tabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+    };
+
+    tabs.querySelectorAll('button').forEach(b => {
+      b.onclick = () => setTab(b.dataset.t);
+    });
+    setTab('hist');
+  }
+
+  setInterval(setupCompactUI, 600);
+})();
