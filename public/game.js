@@ -85,7 +85,7 @@ const labels={free:'Saída livre',block:'Anular compra',buy:'Compra livre'}
 function bundleText(b){return [money(b.cash),...b.items.map(k=>labels[k]||estateTag(k,'span'))].join(' + ')}
 function options(i,id){
  let q=s.p[i],keys=Object.keys(s.own).filter(k=>s.own[k][0]===i).map(Number)
- for(let k in labels)for(let j=0;j<q[k];j++)keys.push(k)
+ for(let k in labels)if(i===s.me||k==='free')for(let j=0;j<q[k];j++)keys.push(k)
  return `<input type=number min=0 value=0 max=${Math.max(0,q.cash)} id="${id}cash">`+estates(i,id)+keys.filter(k=>typeof k==='string').map(k=>`<label><input type=checkbox name=${id} value=${k}> ${labels[k]||title(s.board[k].name)}</label>`).join('')
 }
 function bundle(id){return {cash:+$(id+'cash').value,items:[...modal.querySelectorAll('input[name='+id+']:checked')].map(x=>labels[x.value]?x.value:+x.value)}}
