@@ -1,3 +1,4 @@
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Império do Teddy</title><link rel="icon" href="/favicon.ico?v=teddy2" type="image/x-icon"><link rel="apple-touch-icon" href="/teddy.png?v=teddy2">
 <meta name="theme-color" content="#0b3b2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,7 +28,19 @@
 @media(max-width:450px){#soundbar{padding:7px;gap:5px}#soundbar button{font-size:12px;padding:7px}#soundbar #fxLevel{max-width:100px}}
 .board.map48{grid-template:repeat(13,minmax(0,1fr))/repeat(13,minmax(0,1fr))}.map48 .center{grid-area:2/2/13/13}#game #leaveRoom,dialog .quitConfirm{background:#702925;color:#fff1dc;border:1px solid #d98770}</style><link rel=stylesheet href="game.css">
 
-<div class="app-header"><a class="brand" href="./"><img src="jogo/00_Emblema_Central_Teddy.jpg" alt="Teddy" width="28" height="28" decoding="sync" fetchpriority="high"><span>Império do Teddy</span></a><span class="header-meta">Brasil • 2 a 6 jogadores</span></div>
+<div class="app-header"><a class="brand" href="./"><img src="jogo/00_Emblema_Central_Teddy.jpg" alt="Teddy" width="28" height="28" decoding="sync" fetchpriority="high"><span>Império do Teddy</span></a><span class="header-meta" style="display:inline-flex;align-items:center;gap:10px"><span id="gAuthArea" style="display:inline-flex;align-items:center;gap:8px">
+  <span id="g_id_onload"
+        data-client_id="411676536614-pesauqq4krj3icjb7te7s1s2d52080g2.apps.googleusercontent.com"
+        data-callback="onGoogleLogin"
+        data-auto_prompt="false"></span>
+  <span class="g_id_signin"
+        data-type="standard"
+        data-shape="pill"
+        data-theme="filled_black"
+        data-text="signin_with"
+        data-size="small"
+        data-logo_alignment="left"></span>
+</span></span></div>
 <main><div id="roomAudio" hidden></div>
 <div id=ytPanel hidden>
 <form id=ytForm hidden><label for=ytLink>Playlist da sala · YouTube</label>
@@ -56,4 +69,42 @@ choose(dog);$('code').value=location.hash.slice(1)
 </script><script src="game.js?v=14" defer></script>
 <footer class="app-footer">© <span id="teddyYear"></span> Império do Teddy · Feito por <a href="https://desenvolvedores.dev.br" target="_blank" rel="noopener">DEV – Desenvolvedores</a></footer>
 <script>document.getElementById("teddyYear").textContent=new Date().getFullYear();</script>
+
+<script>
+async function onGoogleLogin(resp){
+  try{
+    const r = await fetch('google-auth.php',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action:'google',credential:resp.credential})
+    });
+    const d = await r.json();
+    if(!d.ok) return warn(d.error||'Erro ao entrar com Google');
+    localStorage.setItem('teddyAuth', d.token);
+    if($('nick') && !$('nick').value) $('nick').value = d.user.name;
+    renderAuthUser(d.user);
+  }catch(e){ warn('Falha na conexão ao autenticar.'); }
+}
+function renderAuthUser(u){
+  const el = $('gAuthArea');
+  if(!el) return;
+  el.innerHTML = `<img src="${u.picture}" alt="" width="24" height="24" style="border-radius:50%;border:1px solid #ffde89"> <small style="color:#ffde89">${u.name}</small> <button class="alt" style="padding:4px 8px;font-size:12px" onclick="localStorage.removeItem('teddyAuth');location.reload()">Sair</button>`;
+}
+(async()=>{
+  const t = localStorage.getItem('teddyAuth');
+  if(!t) return;
+  try{
+    const r = await fetch('google-auth.php',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-Auth-Token':t},
+      body:JSON.stringify({action:'me'})
+    });
+    const d = await r.json();
+    if(d.ok){
+      if($('nick') && !$('nick').value) $('nick').value = d.user.name;
+      renderAuthUser(d.user);
+    }else localStorage.removeItem('teddyAuth');
+  }catch(e){}
+})();
+</script>
 </html>
