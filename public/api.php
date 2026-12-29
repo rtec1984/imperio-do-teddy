@@ -81,7 +81,7 @@ if($id===false){
  check($a!=='timeout'&&$in['v']===$s['v'],'A partida mudou. Tente de novo.');if(in_array($a,['addBot','removeBot'],true))seatBot($s,$id,$in);else act($s,$id,$in);$dirty=true;
 }
 if($dirty){$s['v']++;saveFile($path,$s);}
-foreach($s['p'] as $i=>$u)unset($s['p'][$i]['hash']);unset($s['deck']);
+foreach($s['p'] as $i=>$u){unset($s['p'][$i]['hash']);if($i!==$id){$s['p'][$i]['buy']=0;$s['p'][$i]['block']=0;}}unset($s['deck']);
 $s['elapsed']=elapsedGame($s);send($s+['me'=>$id,'now'=>time()]);
 }catch(Throwable $e){send(['error'=>get_class($e)===Exception::class?$e->getMessage():'Pedido inválido.']);}
 
