@@ -34,7 +34,16 @@ const nameOf=i=>esc(s.p[i].n)
 function players(){return s.p.map((q,i)=>`<div class="player ${s.turn===i?'current':''}" style="border-color:${colors[i]}"><button class=portrait aria-label="Ver ${title(q.d)}" onclick="portrait('${q.d}',${i})"><img src="${art(q.d)}"></button><div><b>${nameOf(i)}${q.bot?" · "+["","Fácil","Média","Difícil"][q.bot]:""}${i===s.me?' · você':''}${q.warns?' <span style="color:#ffde89" title="Advertências por tempo esgotado">⚠ '+q.warns+'/3</span>':''}</b><br><small>${q.left?'Desistiu':q.out?'Eliminado':q.jail?'Confinado · sem aluguel':title(q.d)}</small></div><b>${money(q.cash)}</b>${q.bot&&s.phase==='lobby'&&s.me===0?btn('removeBot','Remover',i):''}</div>`).join('')}
 function pos(i){if(s.board.length===48)return i<12?[i,0]:i<24?[12,i-12]:i<36?[36-i,12]:[0,48-i];return [Math.max(0,Math.min(11,Math.abs(i-16.5)-5.5)),Math.max(0,Math.min(11,Math.abs(i-27.5)-5.5))]}
 function draw(){
-
+ if($('board')&&!$('zoomBtn')){
+  const zb=document.createElement('button');
+  zb.id='zoomBtn';
+  zb.className='alt';
+  zb.style.cssText='margin-left:8px;padding:6px 12px;font-size:12px;';
+  zb.textContent=boardZoom?'🔭 Visão geral':'🔍 Zoom no tabuleiro';
+  zb.onclick=toggleBoardZoom;
+  const bar=document.querySelector('#game header .row')||document.querySelector('#game header')||$('board').parentElement;
+  bar.appendChild(zb);
+ }
  const cell=100/(1+s.board.length/4);if(!$('board').children.length){$('board').classList.toggle('map48',s.board.length===48);
  $('board').innerHTML=s.board.map((b,i)=>{let [x,y]=pos(i);return `<button class=tile onclick="inspect(${i})" title="${title(b.name)}" style="grid-area:${y+1}/${x+1}"><img alt="${title(b.name)}" src="${art(b.name)}"><b id="flag${i}"></b></button>`}).join('')+'<div class=center id=center></div>'+s.p.map((q,i)=>`<img class=pawn id=p${i} src="${art(q.d)}">`).join('')
  }
@@ -46,10 +55,8 @@ function draw(){
  let showCard=hideSecret?'interrogacao':z
  let showTitle=s.phase==='jail'?nameOf(s.turn)+' está na Casinha':hideSecret?'Carta secreta (?)':title(z)
  let logMsg=s.phase==='jail'?'Aluguéis suspensos':(hideSecret||(s.turn!==s.me&&/Compra Livre|Compra anulada|Anular compra/i.test(s.log[0]||'')))?'Ação secreta':esc(s.log[0]||'')
- let tileIdx=q.x,owner=s.own[tileIdx],ownerTxt=owner?`${title(s.p[owner[0]].d)}${owner[1]?' · '+owner[1]+'⌂':''}`:'Livre'
- let here=s.p.filter(a=>a.x===tileIdx&&!a.out)
- let extraInfo=isTileCard?`<div class=center-meta><span class=center-owner>${ownerTxt}</span><div class=center-pawns>${here.map(a=>`<img src="${art(a.d)}" title="${title(a.d)}" alt="${title(a.d)}">`).join('')}</div></div>`:''
- $('center').innerHTML=`<h2>${showTitle}</h2><img src="${art(showCard)}" ${hideSecret?'':'onclick="zoom()"'} alt="${showTitle}">${extraInfo}<div class=dice>${s.dice.map(x=>'⚀⚁⚂⚃⚄⚅'[x-1]).join(' ')}</div><strong>${logMsg}</strong><p>${s.paused?'Partida pausada':s.phase==='over'?'Fim da partida':'Vez de '+nameOf(s.turn)}</p>`
+ $('center').innerHTML=`<h2>${showTitle}</h2><img src="${art(showCard)}" ${hideSecret?'':'onclick="zoom()"'} alt="${showTitle}"><div class=dice>${s.dice.map(x=>'⚀⚁⚂⚃⚄⚅'[x-1]).join(' ')}</div><strong>${logMsg}</strong><p>${s.paused?'Partida pausada':s.phase==='over'?'Fim da partida':'Vez de '+nameOf(s.turn)}</p>`
+ applyBoardZoom()
 }
 function controls(){
  let q=s.p[s.me],cur=s.p[s.turn],my=s.turn===s.me,ph=s.phase
@@ -392,6 +399,24 @@ function startTreatRain(){
  setTimeout(()=>box.remove(),6500)
 }
 
+let boardZoom=false
+function toggleBoardZoom(){
+ boardZoom=!boardZoom
+ applyBoardZoom()
+ const b=$('zoomBtn');if(b)b.textContent=boardZoom?'🔭 Visão geral':'🔍 Zoom no tabuleiro'
+}
+function applyBoardZoom(){
+ const board=$('board');if(!board||!s?.p)return
+ if(!boardZoom){board.style.transform='';board.style.transformOrigin='50% 50%';return}
+ const q=s.p[s.turn]??s.p[s.me];if(!q)return
+ const [gx,gy]=pos(q.x),cells=s.board.length===48?13:11
+ const px=Math.max(0,Math.min(100,((gx+0.5)/cells)*100))
+ const py=Math.max(0,Math.min(100,((gy+0.5)/cells)*100))
+ const scale=window.innerWidth<720?2.1:1.55
+ board.style.transformOrigin=px+'% '+py+'%'
+ board.style.transform='scale('+scale+')'
+}
+
 let activePane='play',lastLogLen=0,lastChatLen=0,unreadLog=0,unreadChat=0
 function setPane(p){
  activePane=activePane===p&&p!=='play'?'play':p
@@ -429,7 +454,7 @@ function ensureDock(){
  lastChatLen=s.chat?.length||0
  updateDockUI()
 }
-function arrangeDesktopGrid();trackUnread(){
+function trackUnread(){
  if(!s||s.phase==='lobby')return
  const ll=s.log?.length||0,cl=s.chat?.length||0
  if(ll>lastLogLen&&activePane!=='log')unreadLog+=ll-lastLogLen
@@ -438,24 +463,3 @@ function arrangeDesktopGrid();trackUnread(){
  ensureDock();updateDockUI()
 }
 window.addEventListener('resize',updateDockUI)
-
-function arrangeDesktopGrid(){
- if(window.innerWidth<1120||!s||s.phase==='lobby')return
- const game=$('game'),board=$('board')
- if(!game||!board||game.querySelector('.desktop-grid'))return
- const side=$('players')?.parentElement
- const logBox=$('log')?.parentElement
- const chatBox=document.querySelector('#game .chat')||$('chat')?.parentElement
- if(!side)return
- const grid=document.createElement('div');grid.className='desktop-grid'
- const left=document.createElement('div');left.className='col-left'
- const center=document.createElement('div');center.className='col-center'
- const right=document.createElement('div');right.className='col-right'
- const anchor=board.parentElement===game?board:board.parentElement
- game.insertBefore(grid,anchor)
- if(logBox)left.appendChild(logBox)
- if(chatBox&&chatBox!==logBox)left.appendChild(chatBox)
- center.appendChild(board)
- right.appendChild(side)
- grid.append(left,center,right)
-}
