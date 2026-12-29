@@ -492,3 +492,82 @@ main:has(#board),
     align-items: start !important;
   }
 }
+
+/* === Animação de Fim de Partida e Chuva de Petiscos (v17) === */
+.winner-hero {
+  text-align: center;
+  padding: 14px 10px 10px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: radial-gradient(circle at top, rgba(255, 215, 102, 0.28), rgba(7, 46, 36, 0.65));
+  border: 2px solid #f2c94c;
+  box-shadow: 0 0 24px rgba(242, 201, 76, 0.35);
+}
+
+.winner-hero .crown {
+  font-size: 30px;
+  line-height: 1;
+  margin-bottom: 4px;
+  animation: crownBounce 1.2s ease-in-out infinite alternate;
+}
+
+.winner-hero img {
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid #ffd766;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  margin: 4px auto 8px;
+  display: block;
+}
+
+.winner-hero .winner-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffe38f;
+  margin: 0;
+}
+
+.winner-hero .winner-cash {
+  font-size: 16px;
+  font-weight: 700;
+  color: #a4f3be;
+  margin: 4px 0 0;
+}
+
+@keyframes crownBounce {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-6px) scale(1.08); }
+}
+
+.treat-rain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.treat-drop {
+  position: absolute;
+  top: -48px;
+  font-size: 28px;
+  user-select: none;
+  will-change: transform, opacity;
+  animation: treatFall linear forwards;
+}
+
+@keyframes treatFall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg) scale(0.9);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(112vh) rotate(360deg) scale(1.1);
+    opacity: 0;
+  }
+}

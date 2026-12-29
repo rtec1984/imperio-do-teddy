@@ -45,7 +45,16 @@ function draw(){
 function controls(){
  let q=s.p[s.me],cur=s.p[s.turn],my=s.turn===s.me,ph=s.phase
  if(s.paused)return s.p.filter(x=>!x.bot&&!x.left).length>=2?'Partida pausada (tempo restante de pausa será descontado).':'Partida salva e pausada.'
- if(ph==='over')return '<h2>Resultado final</h2>'+Object.entries(s.scores).sort((a,b)=>b[1]-a[1]).map(([i,v])=>`<p>${v===Math.max(...Object.values(s.scores))?'🏆 ':''}${nameOf(i)} · ${money(v)}</p>`).join('')
+ if(ph==='over'){
+ const ranked=Object.entries(s.scores).sort((a,b)=>b[1]-a[1])
+ const [winIdx,winVal]=ranked[0]||[0,0]
+ const winDog=s.p[winIdx]
+ if(window.__lastTreatRoom!==s.code){window.__lastTreatRoom=s.code;setTimeout(startTreatRain,120)}
+ return `<div class=winner-hero><div class=crown>👑</div>${winDog?`<img src="${art(winDog.d)}" alt="${title(winDog.d)}">`:''}<p class=winner-name>${nameOf(winIdx)} venceu!</p><p class=winner-cash>${money(winVal)}</p></div>`+
+ '<h3>Classificação</h3>'+
+ ranked.map(([i,v],pos)=>`<p style="margin:4px 0">${pos===0?'🥇 ':pos===1?'🥈 ':pos===2?'🥉 ':'• '}${nameOf(i)} · ${money(v)}</p>`).join('')+
+ '<button class=alt style="width:100%;margin-top:10px" onclick="startTreatRain()">🦴 Repetir chuva de petiscos</button>'
+}
  if(q.out)return 'Você está assistindo à partida.'
  if(ph==='auction'){
  const u=s.auction,lead=u.who===s.me,v=u.price+(u.who<0?1:10),left=u.auto?.[s.me]
@@ -328,4 +337,24 @@ function leaveControl(){
  btn.id='leaveRoom';btn.className='alt';btn.textContent=lobby?'Sair da sala':'Desistir'
  btn.onclick=()=>show('<h2>'+(lobby?'Sair da sala?':'Desistir da partida?')+'</h2><p>'+(lobby?'Sua vaga ficará livre.':'Você sairá da partida sem poder voltar. Seus estados e transportes ficarão disponíveis para compra, as construções serão removidas e as cartas especiais voltarão ao baralho.')+'</p><div class=row><button onclick="modal.close()">Cancelar</button><button class=quitConfirm onclick="modal.close();play(&quot;withdraw&quot;)">'+(lobby?'Confirmar saída':'Confirmar desistência')+'</button></div>')
  document.querySelector(lobby?'#game .banner .row:last-of-type':'#game header').append(btn)
+}
+
+function startTreatRain(){
+ let box=document.querySelector('.treat-rain')
+ if(box)box.remove()
+ box=document.createElement('div')
+ box.className='treat-rain'
+ const items=['🦴','🐾','🎾','🍪','🥓','🥩','💛','🏆','✨','🎉']
+ for(let i=0;i<55;i++){
+  const el=document.createElement('span')
+  el.className='treat-drop'
+  el.textContent=items[i%items.length]
+  el.style.left=(Math.random()*100)+'vw'
+  el.style.fontSize=(22+Math.floor(Math.random()*22))+'px'
+  el.style.animationDuration=(2.8+Math.random()*2.6).toFixed(2)+'s'
+  el.style.animationDelay=(Math.random()*1.4).toFixed(2)+'s'
+  box.appendChild(el)
+ }
+ document.body.appendChild(box)
+ setTimeout(()=>box.remove(),6500)
 }
