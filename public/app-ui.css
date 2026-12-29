@@ -1528,3 +1528,41 @@ body:has(#game .board) #ytPanel {
     display: inline-flex !important;
   }
 }
+
+/* === Garantia final: #soundbar visível em linha reta ao lado de Desistir === */
+@media (min-width: 1120px) {
+  body:has(#game .board) #game header #soundbar {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: static !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 0 0 auto !important;
+    padding: 0 !important;
+    gap: 6px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  body:has(#game .board) #game header #soundbar > * {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+
+  body:has(#game .board) #game header #soundbar button {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+
+  body:has(#game .board) #game header #soundbar #fxLevel {
+    width: 80px !important;
+    min-width: 60px !important;
+  }
+}

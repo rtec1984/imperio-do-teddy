@@ -476,112 +476,16 @@ function trackUnread(){
 }
 window.addEventListener('resize',updateDockUI)
 
-/* === Gaveta fechada para Efeitos/Playlist + nome da faixa (só áudio) === */
+/* === Etapa 1: Botões de áudio fixos ao lado de Desistir === */
 (function () {
-  function initAudioDrawer() {
-    const ra = document.getElementById('roomAudio');
-    const sb = document.getElementById('soundbar');
-    if (!ra || !sb || document.getElementById('audioDrawerToggle')) return;
-
-    const btn = document.createElement('button');
-    btn.id = 'audioDrawerToggle';
-    btn.type = 'button';
-    btn.className = 'alt';
-    btn.textContent = '🎧 Som & Playlist ▾';
-    sb.classList.add('drawer-closed');
-
-    btn.onclick = () => {
-      const closed = sb.classList.toggle('drawer-closed');
-      btn.textContent = closed ? '🎧 Som & Playlist ▾' : '🎧 Ocultar Som & Playlist ▴';
-    };
-
-    ra.insertBefore(btn, sb);
-  }
-
-  async function updateTrackName() {
-    const box = document.getElementById('ytBox');
-    const link = document.getElementById('ytOpen');
-    if (!box || box.hidden || !link || !link.href) return;
-
-    let label = document.getElementById('ytNowPlaying');
-    if (!label) {
-      label = document.createElement('div');
-      label.id = 'ytNowPlaying';
-      box.insertBefore(label, box.firstChild);
-    }
-
-    if (label.dataset.url === link.href) return;
-    label.dataset.url = link.href;
-    label.textContent = '♪ Tocando áudio do YouTube...';
-
-    try {
-      const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(link.href));
-      if (r.ok) {
-        const d = await r.json();
-        if (d.title) label.textContent = '♪ ' + d.title;
-      }
-    } catch (e) {}
-  }
-
-  setInterval(() => {
-    initAudioDrawer();
-    updateTrackName();
-  }, 800);
-})();
-
-/* === Gaveta compacta de Áudio (ícone ⚙) + Abas Histórico/Chat === */
-(function () {
-  function setupCompactUI() {
-    const ra = document.getElementById('roomAudio');
-    const sb = document.getElementById('soundbar');
-    if (ra && sb && !document.getElementById('audioDrawerToggle')) {
-      const btn = document.createElement('button');
-      btn.id = 'audioDrawerToggle';
-      btn.type = 'button';
-      btn.className = 'alt';
-      btn.title = 'Efeitos sonoros e Playlist';
-      btn.textContent = '⚙ Áudio';
-      sb.classList.add('drawer-closed');
-      sb.classList.add('drawer-closed');
-      btn.onclick = () => sb.classList.toggle('drawer-closed');
-      ra.insertBefore(btn, sb);
-    }
-
-    const layout = document.querySelector('#game .layout');
-    if (!layout || window.innerWidth < 1120 || layout.querySelector('.left-tabs')) return;
-    const histSec = layout.querySelector('section:nth-of-type(2)');
-    const chatSec = layout.querySelector('section:nth-of-type(3)');
-    if (!histSec || !chatSec) return;
-
-    const tabs = document.createElement('div');
-    tabs.className = 'left-tabs';
-    tabs.innerHTML = '<button type="button" class="active" data-t="hist">📜 Histórico</button><button type="button" data-t="chat">💬 Chat</button>';
-    layout.appendChild(tabs);
-
-    const setTab = (t) => {
-      histSec.classList.toggle('tab-hidden', t !== 'hist');
-      chatSec.classList.toggle('tab-hidden', t !== 'chat');
-      tabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.t === t));
-    };
-
-    tabs.querySelectorAll('button').forEach(b => {
-      b.onclick = () => setTab(b.dataset.t);
-    });
-    setTab('hist');
-  }
-
-  setInterval(setupCompactUI, 600);
-})();
-
-/* === Etapa 1: Anexa #soundbar direto no cabeçalho ao lado de Desistir === */
-(function () {
-  function moveAudioToHeader() {
+  function syncAudioHeader() {
     if (window.innerWidth < 1120) return;
-    const header = document.querySelector('#game header');
+    const h = document.querySelector('#game header');
     const sb = document.getElementById('soundbar');
-    if (!header || !sb || sb.parentElement === header) return;
+    if (!h || !sb) return;
     sb.classList.remove('drawer-closed');
-    header.appendChild(sb);
+    sb.hidden = false;
+    if (sb.parentElement !== h) h.appendChild(sb);
   }
-  setInterval(moveAudioToHeader, 500);
+  setInterval(syncAudioHeader, 400);
 })();
