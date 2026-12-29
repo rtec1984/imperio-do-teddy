@@ -3,7 +3,12 @@ function check($ok,$msg='Ação indisponível.'){if(!$ok)throw new Exception($ms
 function note(&$s,$text){array_unshift($s['log'],$text);$s['log']=array_slice($s['log'],0,60);}
 function roll(&$s){$s['dice']=[random_int(1,6),random_int(1,6)];return array_sum($s['dice']);}
 function groupOwned($s,$i,$k){
- foreach($s['board'] as $j=>$b)if($b['group']===$s['board'][$k]['group']&&($s['own'][$j][0]??-1)!==$i)return false;
+ $target=$s['board'][$k];
+ $isRide=count($target['cost'])===1;
+ foreach($s['board'] as $j=>$b){
+  if($isRide){if(count($b['cost'])===1&&($s['own'][$j][0]??-1)!==$i)return false;}
+  else{if($b['group']===$target['group']&&$b['group']!=='-'&&($s['own'][$j][0]??-1)!==$i)return false;}
+ }
  return true;
 }
 function score($s,$i){
