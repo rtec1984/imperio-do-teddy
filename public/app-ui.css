@@ -205,7 +205,7 @@ iframe[src*="youtube"] {
     width: auto !important;
     max-width: 100% !important;
     height: auto !important;
-    max-height: calc(100vh - 110px) !important;
+    max-height: calc(100vh - 80px) !important;
     object-fit: contain !important;
     border-radius: 16px !important;
     display: block !important;
