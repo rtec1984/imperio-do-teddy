@@ -433,3 +433,24 @@ main > *, .container > *, #app > * {
     gap: 16px !important;
   }
 }
+
+/* === Fix: Não espremer o tabuleiro durante a partida (v15) === */
+main:has(#board),
+.container:has(#board),
+#app:has(#board),
+main:has(.board),
+.container:has(.board),
+#app:has(.board) {
+  display: block !important;
+  max-width: 1440px !important;
+}
+
+#board, .board {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* Garante que o Histórico e a Conversa fiquem alinhados com respiro */
+#log, #chat {
+  box-sizing: border-box !important;
+}
