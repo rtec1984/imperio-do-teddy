@@ -571,3 +571,24 @@ main:has(#board),
     opacity: 0;
   }
 }
+
+/* === Fix visual do slider de volume no iOS Safari === */
+#fxLevel {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px !important;
+  min-height: 6px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: none !important;
+}
+#fxLevel::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffd766;
+  cursor: pointer;
+}
