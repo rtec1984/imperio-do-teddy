@@ -98,7 +98,7 @@ function controls(){
  return ui+(s.trade?btn('reject','Cancelar proposta'):'<button class=alt onclick="trade()">Negociar</button>')
 }
 function render(){
- if($('soundbar').parentElement!==$('roomAudio')){$('roomAudio').append($('soundbar'));$('roomAudio').hidden=false}
+ if(window.innerWidth>=1120&&$('board')&&document.querySelector('#game header')){const h=document.querySelector('#game header');if($('soundbar').parentElement!==h){$('soundbar').classList.remove('drawer-closed');h.append($('soundbar'))}}else if($('soundbar').parentElement!==$('roomAudio')){$('roomAudio').append($('soundbar'));$('roomAudio').hidden=false}
 
  if(s.phase==='lobby'){
  $('game').innerHTML=`<section class=banner><img src="jogo/00_Emblema_Central_Teddy.jpg"><h2>Sala ${s.code}</h2><p>${durationText(s)} · ${s.rules.seconds}s · ${money(s.rules.cash)} por jogador</p>${players()}${botUI()}<div class=row><button onclick="link()">Copiar convite</button>${s.me===0&&s.p.length>1?btn('start','Iniciar partida'):'Aguardando jogadores'}</div><a href="./">Início</a></section>`;return}
