@@ -730,3 +730,66 @@ main:has(#board),
   padding: 6px 10px;
   margin-bottom: 6px;
 }
+
+/* === Mascotes mais utilizados: linha única com estatueta inteira === */
+.dog-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  margin: 10px 0 16px;
+}
+
+.dog-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 6px 4px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.dog-slot.top {
+  background: rgba(255, 215, 102, 0.10);
+  border-color: rgba(255, 215, 102, 0.45);
+}
+
+.dog-slot img {
+  width: 100%;
+  max-width: 72px;
+  height: 76px;
+  object-fit: contain;
+  border-radius: 0;
+  border: none;
+  display: block;
+}
+
+.dog-slot .dog-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: #d8c8a0;
+  line-height: 1;
+}
+
+.dog-slot.top .dog-count {
+  color: #ffe38f;
+}
+
+@media (max-width: 520px) {
+  .dog-row {
+    gap: 4px;
+  }
+  .dog-slot {
+    padding: 4px 2px 6px;
+  }
+  .dog-slot img {
+    height: 54px;
+  }
+  .dog-slot .dog-count {
+    font-size: 11px;
+  }
+}
