@@ -34,6 +34,16 @@ const nameOf=i=>esc(s.p[i].n)
 function players(){return s.p.map((q,i)=>`<div class="player ${s.turn===i?'current':''}" style="border-color:${colors[i]}"><button class=portrait aria-label="Ver ${title(q.d)}" onclick="portrait('${q.d}',${i})"><img src="${art(q.d)}"></button><div><b>${nameOf(i)}${q.bot?" · "+["","Fácil","Média","Difícil"][q.bot]:""}${i===s.me?' · você':''}${q.warns?' <span style="color:#ffde89" title="Advertências por tempo esgotado">⚠ '+q.warns+'/3</span>':''}</b><br><small>${q.left?'Desistiu':q.out?'Eliminado':q.jail?'Confinado · sem aluguel':title(q.d)}</small></div><b>${money(q.cash)}</b>${q.bot&&s.phase==='lobby'&&s.me===0?btn('removeBot','Remover',i):''}</div>`).join('')}
 function pos(i){if(s.board.length===48)return i<12?[i,0]:i<24?[12,i-12]:i<36?[36-i,12]:[0,48-i];return [Math.max(0,Math.min(11,Math.abs(i-16.5)-5.5)),Math.max(0,Math.min(11,Math.abs(i-27.5)-5.5))]}
 function draw(){
+ if($('board')&&!$('zoomBtn')){
+  const zb=document.createElement('button');
+  zb.id='zoomBtn';
+  zb.className='alt';
+  zb.style.cssText='margin-left:8px;padding:6px 12px;font-size:12px;';
+  zb.textContent=boardZoom?'🔭 Visão geral':'🔍 Zoom no tabuleiro';
+  zb.onclick=toggleBoardZoom;
+  const bar=document.querySelector('#game header .row')||document.querySelector('#game header')||$('board').parentElement;
+  bar.appendChild(zb);
+ }
  const cell=100/(1+s.board.length/4);if(!$('board').children.length){$('board').classList.toggle('map48',s.board.length===48);
  $('board').innerHTML=s.board.map((b,i)=>{let [x,y]=pos(i);return `<button class=tile onclick="inspect(${i})" title="${title(b.name)}" style="grid-area:${y+1}/${x+1}"><img alt="${title(b.name)}" src="${art(b.name)}"><b id="flag${i}"></b></button>`}).join('')+'<div class=center id=center></div>'+s.p.map((q,i)=>`<img class=pawn id=p${i} src="${art(q.d)}">`).join('')
  }
@@ -46,6 +56,7 @@ function draw(){
  let showTitle=s.phase==='jail'?nameOf(s.turn)+' está na Casinha':hideSecret?'Carta secreta (?)':title(z)
  let logMsg=s.phase==='jail'?'Aluguéis suspensos':(hideSecret||(s.turn!==s.me&&/Compra Livre|Compra anulada|Anular compra/i.test(s.log[0]||'')))?'Ação secreta':esc(s.log[0]||'')
  $('center').innerHTML=`<h2>${showTitle}</h2><img src="${art(showCard)}" ${hideSecret?'':'onclick="zoom()"'} alt="${showTitle}"><div class=dice>${s.dice.map(x=>'⚀⚁⚂⚃⚄⚅'[x-1]).join(' ')}</div><strong>${logMsg}</strong><p>${s.paused?'Partida pausada':s.phase==='over'?'Fim da partida':'Vez de '+nameOf(s.turn)}</p>`
+ applyBoardZoom()
 }
 function controls(){
  let q=s.p[s.me],cur=s.p[s.turn],my=s.turn===s.me,ph=s.phase
