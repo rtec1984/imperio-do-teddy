@@ -255,9 +255,9 @@ iframe[src*="youtube"] {
   }
   .hero .cover {
     width: 100% !important;
-    max-width: 340px !important;
+    max-width: 100% !important;
     height: auto !important;
-    max-height: 44vh !important;
+    max-height: 60vh !important;
     margin: 4px auto 0 !important;
     object-fit: contain !important;
     border-radius: 14px !important;
