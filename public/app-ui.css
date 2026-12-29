@@ -1075,3 +1075,100 @@ body:has(#game .board) #ytPanel {
 #turnLoupe, #zoomBtn {
   display: none !important;
 }
+
+/* === Desktop: Otimização total de espaço em 3 colunas (100dvh sem scroll) === */
+@media (min-width: 1120px) {
+  body:has(#game .board) {
+    overflow: hidden !important;
+    height: 100dvh !important;
+  }
+
+  /* Compacta o topo global + barra da partida em um frame só */
+  body:has(#game .board) #soundbar {
+    position: fixed !important;
+    top: 8px !important;
+    right: 120px !important;
+    z-index: 60 !important;
+    margin: 0 !important;
+    padding: 4px 8px !important;
+    background: transparent !important;
+    border: none !important;
+    width: auto !important;
+  }
+  body:has(#game .board) #soundbar #ytBtn,
+  body:has(#game .board) #ytBox {
+    display: none !important;
+  }
+
+  body:has(#game .board) #game {
+    height: calc(100dvh - 54px) !important;
+    max-width: 100% !important;
+    padding: 6px 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(#game .board) #game header {
+    margin: 0 0 6px 0 !important;
+    padding: 4px 10px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Grid 3 colunas: Esquerda (Histórico+Chat) | Centro (Tabuleiro) | Direita (Jogadores+Ações) */
+  body:has(#game .board) #game .desktop-grid {
+    display: grid !important;
+    grid-template-columns: minmax(250px, 310px) 1fr minmax(270px, 320px) !important;
+    gap: 12px !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    align-items: stretch !important;
+  }
+
+  body:has(#game .board) #game .col-left {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    min-height: 0 !important;
+  }
+
+  body:has(#game .board) #game .col-left > * {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    margin: 0 !important;
+  }
+
+  body:has(#game .board) #game .col-left #log,
+  body:has(#game .board) #game .col-left #chat {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    max-height: none !important;
+  }
+
+  body:has(#game .board) #game .col-center {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+  }
+
+  body:has(#game .board) .board {
+    height: 100% !important;
+    width: auto !important;
+    max-height: calc(100dvh - 118px) !important;
+    max-width: min(calc(100dvh - 118px), 100%) !important;
+    aspect-ratio: 1 / 1 !important;
+    margin: 0 auto !important;
+  }
+
+  body:has(#game .board) #game .col-right {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    margin: 0 !important;
+  }
+}

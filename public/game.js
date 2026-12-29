@@ -429,7 +429,7 @@ function ensureDock(){
  lastChatLen=s.chat?.length||0
  updateDockUI()
 }
-function trackUnread(){
+function arrangeDesktopGrid();trackUnread(){
  if(!s||s.phase==='lobby')return
  const ll=s.log?.length||0,cl=s.chat?.length||0
  if(ll>lastLogLen&&activePane!=='log')unreadLog+=ll-lastLogLen
@@ -438,3 +438,24 @@ function trackUnread(){
  ensureDock();updateDockUI()
 }
 window.addEventListener('resize',updateDockUI)
+
+function arrangeDesktopGrid(){
+ if(window.innerWidth<1120||!s||s.phase==='lobby')return
+ const game=$('game'),board=$('board')
+ if(!game||!board||game.querySelector('.desktop-grid'))return
+ const side=$('players')?.parentElement
+ const logBox=$('log')?.parentElement
+ const chatBox=document.querySelector('#game .chat')||$('chat')?.parentElement
+ if(!side)return
+ const grid=document.createElement('div');grid.className='desktop-grid'
+ const left=document.createElement('div');left.className='col-left'
+ const center=document.createElement('div');center.className='col-center'
+ const right=document.createElement('div');right.className='col-right'
+ const anchor=board.parentElement===game?board:board.parentElement
+ game.insertBefore(grid,anchor)
+ if(logBox)left.appendChild(logBox)
+ if(chatBox&&chatBox!==logBox)left.appendChild(chatBox)
+ center.appendChild(board)
+ right.appendChild(side)
+ grid.append(left,center,right)
+}
