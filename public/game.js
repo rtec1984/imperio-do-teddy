@@ -39,7 +39,7 @@ function draw(){
   zb.id='zoomBtn';
   zb.className='alt';
   zb.style.cssText='margin-left:8px;padding:6px 12px;font-size:12px;';
-  zb.textContent=boardZoom?'🔭 Visão geral':'🔍 Zoom no tabuleiro';
+  zb.textContent=boardZoom?'✖ Ocultar lupa':'🔍 Lupa da vez';
   zb.onclick=toggleBoardZoom;
   const bar=document.querySelector('#game header .row')||document.querySelector('#game header')||$('board').parentElement;
   bar.appendChild(zb);
@@ -400,21 +400,44 @@ function startTreatRain(){
 }
 
 let boardZoom=false
+function ensureLoupe(){
+ if($('turnLoupe'))return $('turnLoupe')
+ const el=document.createElement('div');el.id='turnLoupe'
+ const side=$('players')?.parentElement
+ if(side)side.prepend(el)
+ else $('board')?.before(el)
+ return el
+}
 function toggleBoardZoom(){
  boardZoom=!boardZoom
  applyBoardZoom()
- const b=$('zoomBtn');if(b)b.textContent=boardZoom?'🔭 Visão geral':'🔍 Zoom no tabuleiro'
+ const b=$('zoomBtn');if(b)b.textContent=boardZoom?'✖ Ocultar lupa':'🔍 Lupa da vez'
 }
 function applyBoardZoom(){
  const board=$('board');if(!board||!s?.p)return
- if(!boardZoom){board.style.transform='';board.style.transformOrigin='50% 50%';return}
+ board.style.transform='';board.style.transformOrigin='50% 50%'
+ const el=ensureLoupe()
+ if(!boardZoom||s.phase==='lobby'){el.classList.remove('show');return}
  const q=s.p[s.turn]??s.p[s.me];if(!q)return
- const [gx,gy]=pos(q.x),cells=s.board.length===48?13:11
- const px=Math.max(0,Math.min(100,((gx+0.5)/cells)*100))
- const py=Math.max(0,Math.min(100,((gy+0.5)/cells)*100))
- const scale=window.innerWidth<720?2.1:1.55
- board.style.transformOrigin=px+'% '+py+'%'
- board.style.transform='scale('+scale+')'
+ const tile=s.board[q.x];if(!tile)return
+ const owner=s.own[q.x]
+ const ownerTxt=owner?`${title(s.p[owner[0]].d)}${owner[1]?' · '+owner[1]+'⌂':''}`:'Livre'
+ const here=s.p.filter(a=>a.x===q.x&&!a.out)
+ const secret=s.phase!=='jail'&&s.phase!=='over'&&s.turn!==s.me&&!s.board.some(b=>b.name===s.card)&&s.card
+ const moveTxt=secret?'Ação secreta':esc(s.log[0]||('Casa #'+q.x))
+ el.innerHTML=`
+  <div class="loupe-head">
+   <b>🔍 ${nameOf(s.turn)} · ${title(tile.name)}</b>
+   <small>${ownerTxt}</small>
+  </div>
+  <div class="loupe-body">
+   <img class="loupe-tile" src="${art(tile.name)}" alt="${title(tile.name)}" onclick="inspect(${q.x})" title="Ver detalhes de ${title(tile.name)}">
+   <div class="loupe-info">
+    <div>${moveTxt}</div>
+    <div class="loupe-pawns">${here.map(a=>`<img src="${art(a.d)}" title="${title(a.d)}" alt="${title(a.d)}">`).join('')}</div>
+   </div>
+  </div>`
+ el.classList.add('show')
 }
 
 let activePane='play',lastLogLen=0,lastChatLen=0,unreadLog=0,unreadChat=0
