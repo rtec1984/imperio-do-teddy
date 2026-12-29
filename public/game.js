@@ -223,14 +223,16 @@ function unlock(){
  try{
  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);soundSettings()}
  if(ac.state==='suspended')ac.resume().catch(()=>{})
+ const b=ac.createBuffer(1,1,ac.sampleRate),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)
  }catch{}
+ return ac?ac.resume():Promise.resolve()
 }
 document.addEventListener('pointerdown',unlock,true)
 document.addEventListener('keydown',unlock,true)
 soundSettings()
 level.oninput=()=>{localStorage.teddyFxVolume=level.value;localStorage.teddyFxOff='0';soundSettings()}
 mute.onclick=()=>{localStorage.teddyFxOff=localStorage.teddyFxOff==='1'?'0':'1';soundSettings();fx('step')}
-$('testFx').onclick=()=>{unlock();if(!master)return warn('Áudio indisponível neste navegador.');if(localStorage.teddyFxOff==='1'||+level.value===0)return warn('Ative os efeitos e aumente o volume.');fx('dice')}
+$('testFx').onclick=()=>{Promise.resolve(unlock()).then(()=>{if(!master)return warn('Áudio indisponível neste navegador.');if(localStorage.teddyFxOff==='1'||+level.value===0)return warn('Ative os efeitos e aumente o volume.');fx('dice')})}
 function fx(kind,delay=0,count=1){
  if(!master||localStorage.teddyFxOff==='1'||document.hidden)return
  const start=ac.currentTime+delay
