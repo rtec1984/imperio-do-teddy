@@ -170,10 +170,10 @@ function portrait(d,i){fx('card');
 }
 function badges(r){
  const purchases=Object.values(r.props).reduce((v,n)=>v+n,0)
+ const winTier=r.wins<3?['🥇 Dono do tabuleiro',r.wins,3,'vitórias']:['👑 Imperador',r.wins,10,'vitórias']
  return [
  ['🐾 Primeiros passos',r.games,1,'partida concluída'],
- ['🥇 Dono do tabuleiro',r.wins,3,'vitórias'],
- ['👑 Imperador',r.wins,10,'vitórias'],
+ winTier,
  ['🗺️ Explorador',r.rounds,100,'rodadas jogadas'],
  ['🏘️ Colecionador',purchases,25,'aquisições'],
  ['💎 Grande fortuna',r.cash,25000,'em caixa acumulado'],
@@ -193,8 +193,9 @@ function medals(r=null){
 }
 function badgeHTML(r){
  return badges(r).map(([n,v,target,desc,bad])=>{
+ let cur=Math.min(Math.max(0,v),target)
  let fmt=x=>desc.includes('horas')?(x/3600).toLocaleString('pt-BR',{maximumFractionDigits:2}):desc.startsWith('em ')?money(x):x
- return `<div class="${v>=target?'earned '+(bad?'odd':''):''}"><b>${n}</b><small>${desc.startsWith('10 ')?desc:fmt(v)+' / '+fmt(target)+' '+desc}</small><progress max="${target}" value="${Math.max(0,v)}"></progress><small>${v>=target?'Medalha conquistada':'Em progresso'}</small></div>`}).join('')
+ return `<div class="${v>=target?'earned '+(bad?'odd':''):''}"><b>${n}</b><small>${desc.startsWith('10 ')?desc:fmt(cur)+' / '+fmt(target)+' '+desc}</small><progress max="${target}" value="${cur}"></progress><small>${v>=target?'Conquista concluída ✓':'Em progresso'}</small></div>`}).join('')
 }
 function profile(i){
  let r=ranking[i],props=Object.entries(r.props).sort((a,b)=>b[1]-a[1]),earned=badges(r).filter(b=>b[1]>=b[2])
