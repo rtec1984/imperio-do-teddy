@@ -632,3 +632,25 @@ main:has(#board),
     display: none !important;
   }
 }
+
+/* === Mobile: cabeçalho limpo sem #gAuthHint === */
+@media (max-width: 720px) {
+  #gAuthHint {
+    display: none !important;
+  }
+  .app-header {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+  }
+  .app-header .brand {
+    white-space: nowrap !important;
+    font-size: 15px !important;
+  }
+  .app-header .header-meta {
+    gap: 6px !important;
+  }
+}
