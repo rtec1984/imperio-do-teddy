@@ -454,3 +454,41 @@ main:has(.board),
 #log, #chat {
   box-sizing: border-box !important;
 }
+
+/* === Fix Definitivo: Esconde Lobby quando a partida inicia + 2 colunas limpas no Lobby (v16) === */
+/* Quando o tabuleiro (#board ou .board) estiver visível na tela, esconde capa e formulário de criar sala */
+body:has(#board) .cover,
+body:has(.board) .cover,
+body:has(#board) .setup-card,
+body:has(.board) .setup-card,
+body:has(#board) #playlistBox,
+body:has(.board) #playlistBox,
+body:has(#board) .audio-bar,
+body:has(.board) .audio-bar,
+body:has(#board) .lobby,
+body:has(.board) .lobby,
+body:has(#board) .hero,
+body:has(.board) .hero {
+  display: none !important;
+}
+
+/* Mantém o tabuleiro ocupando a tela inteira sem interferência */
+main:has(#board),
+.container:has(#board),
+#app:has(#board) {
+  display: block !important;
+  max-width: 1440px !important;
+  padding-top: 8px !important;
+}
+
+/* Na tela inicial (sem #board), mantém as 2 colunas lado a lado */
+@media (min-width: 861px) {
+  main:not(:has(#board)),
+  .container:not(:has(#board)),
+  #app:not(:has(#board)) {
+    display: grid !important;
+    grid-template-columns: minmax(300px, 460px) minmax(340px, 1fr) !important;
+    gap: 24px !important;
+    align-items: start !important;
+  }
+}
