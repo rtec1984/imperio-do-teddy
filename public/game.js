@@ -199,13 +199,20 @@ function showRank(){
 function medals(r=null){
  show(`<h2>Títulos e prêmios</h2><p>As medalhas são individuais e não alteram o saldo. Veja seu progresso real entrando em <b>Ranking → Detalhes</b>.</p><div class=badges>${badgeHTML(r||{games:0,rounds:0,wins:0,cash:0,seconds:0,jail:0,lost:0,props:{}},!r)}</div><button onclick="showRank()">Voltar ao ranking</button>`);modal.className='wide'
 }
+function badgePct(n){
+ if(!ranking?.length)return 0
+ let have=ranking.filter(p=>n==='🥇 Dono do tabuleiro'?p.wins>=3:badges(p).some(b=>b[0]===n&&b[1]>=b[2])).length
+ return Math.round((have/ranking.length)*100)
+}
 function badgeHTML(r,catalog=false){
  return badges(r).map(([n,v,target,desc,bad,tip=''])=>{
  let cur=Math.min(Math.max(0,v),target)
+ let pct=badgePct(n)
+ let pctTag=ranking?.length?`<span style="float:right;font-size:11px;font-weight:600;color:#d8c8a0;opacity:.9" title="Porcentagem de jogadores ranqueados com esta conquista">${pct}% têm</span>`:''
  let fmt=x=>desc.includes('horas')?(x/3600).toLocaleString('pt-BR',{maximumFractionDigits:2}):desc.startsWith('em ')?money(x):x
- if(catalog)return `<div><b>${n}</b><small style="color:#ffe38f">Meta: ${desc.startsWith('10 ')?desc:fmt(target)+' '+desc}</small><small style="color:#c8d8d0">${tip}</small></div>`
+ if(catalog)return `<div><b>${pctTag}${n}</b><small style="color:#ffe38f">Meta: ${desc.startsWith('10 ')?desc:fmt(target)+' '+desc}</small><small style="color:#c8d8d0">${tip}</small></div>`
  let foot=v>=target?'Conquista concluída ✓':tip
- return `<div class="${v>=target?'earned '+(bad?'odd':''):''}"><b>${n}</b><small>${desc.startsWith('10 ')?desc:fmt(cur)+' / '+fmt(target)+' '+desc}</small><progress max="${target}" value="${cur}"></progress><small style="color:${v>=target?'#ffe38f':'#c8d8d0'}">${foot}</small></div>`}).join('')
+ return `<div class="${v>=target?'earned '+(bad?'odd':''):''}"><b>${pctTag}${n}</b><small>${desc.startsWith('10 ')?desc:fmt(cur)+' / '+fmt(target)+' '+desc}</small><progress max="${target}" value="${cur}"></progress><small style="color:${v>=target?'#ffe38f':'#c8d8d0'}">${foot}</small></div>`}).join('')
 }
 function profile(i){
  let r=ranking[i],props=Object.entries(r.props).sort((a,b)=>b[1]-a[1]),dogs=Object.entries(r.dogs||{}).sort((a,b)=>b[1]-a[1]),earned=badges(r).filter(b=>b[1]>=b[2])
