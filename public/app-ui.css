@@ -960,3 +960,110 @@ body:has(#game .board) #ytPanel {
     margin: 0 auto !important;
   }
 }
+
+/* === Remove botão de zoom e trava tabuleiro sem transform === */
+#zoomBtn {
+  display: none !important;
+}
+#board {
+  transform: none !important;
+}
+
+/* === Desktop: Grid de 3 colunas puro em CSS (100% seguro, sem mexer no JS) === */
+@media (min-width: 1120px) {
+  body:has(#game .board) {
+    overflow: hidden !important;
+    height: 100dvh !important;
+  }
+
+  body:has(#game .board) #roomAudio {
+    margin: 4px auto !important;
+  }
+  body:has(#game .board) #roomAudio #soundbar {
+    padding: 4px 10px !important;
+    margin: 0 !important;
+    gap: 8px !important;
+  }
+  body:has(#game .board) #ytBtn,
+  body:has(#game .board) #ytPanel,
+  body:has(#game .board) #ytBox {
+    display: none !important;
+  }
+
+  body:has(#game .board) #game {
+    max-width: 100% !important;
+    height: calc(100dvh - 102px) !important;
+    padding: 4px 12px 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+  }
+
+  body:has(#game .board) #game header {
+    margin: 0 0 6px 0 !important;
+    padding: 4px 12px !important;
+    flex-shrink: 0 !important;
+  }
+
+  body:has(#game .board) .layout {
+    display: grid !important;
+    grid-template-columns: minmax(260px, 320px) 1fr minmax(270px, 330px) !important;
+    grid-template-rows: 1fr 1fr !important;
+    grid-template-areas:
+      "hist board side"
+      "chat board side" !important;
+    gap: 10px !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    align-items: stretch !important;
+  }
+
+  body:has(#game .board) .layout > .board {
+    grid-area: board !important;
+    height: 100% !important;
+    width: auto !important;
+    max-height: calc(100dvh - 155px) !important;
+    max-width: min(calc(100dvh - 155px), 100%) !important;
+    aspect-ratio: 1 / 1 !important;
+    margin: auto !important;
+  }
+
+  body:has(#game .board) .layout > section:nth-of-type(1) {
+    grid-area: side !important;
+    overflow-y: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 12px !important;
+  }
+
+  body:has(#game .board) .layout > section:nth-of-type(2) {
+    grid-area: hist !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 10px 12px !important;
+  }
+
+  body:has(#game .board) .layout > section:nth-of-type(3) {
+    grid-area: chat !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 10px 12px !important;
+  }
+
+  body:has(#game .board) #log,
+  body:has(#game .board) #chatlog {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+  body:has(#game .board) form.chat {
+    margin-top: 8px !important;
+    flex-shrink: 0 !important;
+  }
+}
