@@ -55,7 +55,19 @@ function draw(){
  let showCard=hideSecret?'interrogacao':z
  let showTitle=s.phase==='jail'?nameOf(s.turn)+' está na Casinha':hideSecret?'Carta secreta (?)':title(z)
  let logMsg=s.phase==='jail'?'Aluguéis suspensos':(hideSecret||(s.turn!==s.me&&/Compra Livre|Compra anulada|Anular compra/i.test(s.log[0]||'')))?'Ação secreta':esc(s.log[0]||'')
- $('center').innerHTML=`<h2>${showTitle}</h2><img src="${art(showCard)}" ${hideSecret?'':'onclick="zoom()"'} alt="${showTitle}"><div class=dice>${s.dice.map(x=>'⚀⚁⚂⚃⚄⚅'[x-1]).join(' ')}</div><strong>${logMsg}</strong><p>${s.paused?'Partida pausada':s.phase==='over'?'Fim da partida':'Vez de '+nameOf(s.turn)}</p>`
+ let prevX=window.__lastPawnPos?.[s.turn]
+ if(!window.__lastPawnPos)window.__lastPawnPos={}
+ let fromName=(prevX!==undefined&&prevX!==q.x&&s.board[prevX])?title(s.board[prevX].name):null
+ let toTile=s.board[q.x],toName=toTile?title(toTile.name):''
+ let diceKey=s.turn+'-'+q.x+'-'+s.dice.join('')
+ let rolling=window.__lastDiceKey!==diceKey
+ window.__lastDiceKey=diceKey
+ window.__lastPawnPos[s.turn]=q.x
+ let destOwn=s.own[q.x]
+ let isProp=toTile&&Array.isArray(toTile.cost)&&toTile.cost.length>0
+ let ownBadge=isProp?(destOwn?`<span class="move-badge owned">${nameOf(destOwn[0])}${destOwn[1]?' · '+destOwn[1]+'⌂':''}</span>`:`<span class="move-badge free">Livre</span>`):''
+ let moveLine=s.phase==='jail'?'Aluguéis suspensos':`<div class="move-card"><img class="move-dog" src="${art(q.d)}" alt="${title(q.d)}"><div>${fromName?`<b>${fromName}</b> → `:''}<b>${toName}</b>${ownBadge}<div style="opacity:.85;font-size:11px">${logMsg}</div></div></div>`
+ $('center').innerHTML=`<h2>${showTitle}</h2><img src="${art(showCard)}" ${hideSecret?'':'onclick="zoom()"'} alt="${showTitle}"><div class="dice${rolling?' rolling':''}">${s.dice.map(x=>'⚀⚁⚂⚃⚄⚅'[x-1]).join(' ')}</div>${moveLine}<p>${s.paused?'Partida pausada':s.phase==='over'?'Fim da partida':'Vez de '+nameOf(s.turn)}</p>`
  applyBoardZoom()
 }
 function controls(){

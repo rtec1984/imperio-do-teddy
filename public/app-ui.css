@@ -1117,3 +1117,49 @@ body:has(#game .board) #ytPanel {
     background: transparent;
   }
 }
+
+/* === Animação dos dados + Resumo da jogada com estatueta === */
+.dice.rolling {
+  animation: diceRoll 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-block;
+}
+
+@keyframes diceRoll {
+  0% { transform: scale(0.6) rotate(-25deg); opacity: 0.4; }
+  45% { transform: scale(1.22) rotate(14deg); opacity: 1; }
+  75% { transform: scale(0.95) rotate(-6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.move-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 222, 137, 0.32);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.move-card img.move-dog {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.move-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.move-badge.free { background: rgba(46, 160, 67, 0.25); color: #a4f3be; border: 1px solid #48c774; }
+.move-badge.owned { background: rgba(217, 56, 46, 0.25); color: #ffb3ad; border: 1px solid #e06c65; }

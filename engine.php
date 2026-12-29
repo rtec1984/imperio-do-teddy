@@ -315,7 +315,7 @@ function botTick(&$s){
  foreach($s['p'] as $i=>$q){
  if(empty($q['bot'])||$q['out'])continue;
  $move=decideBot($s,$i);if(!$move)continue;
- act($s,$i,$move);$s['nextBot']=time()+1;return true;
+ act($s,$i,$move);$s['nextBot']=time()+3;return true;
  }
  return false;
 }
