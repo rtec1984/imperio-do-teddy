@@ -1,0 +1,291 @@
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+const money=v=>'$ '+v.toLocaleString('pt-BR'),colors=['#d85444','#368bd1','#bf6ed4','#23945b','#d79225','#6564bd']
+const art=z=>'jogo/'+z+(dogsList.includes(z)||z==='compra_livre_anulada'?'.png':'.jpeg')
+const title=z=>({paui:'Piauí',amapa:'Amapá',para:'Pará',rondonia:'Rondônia',maranhao:'Maranhão',ceara:'Ceará',paraiba:'Paraíba',goias:'Goiás',espirito_santo:'Espírito Santo',sao_paulo:'São Paulo',parana:'Paraná',aviao:'Avião',onibus:'Ônibus',caminhao:'Caminhão',helicoptero:'Helicóptero',taxi:'Táxi',sorte_reves:'Sorte ou Revés',inicio:'Início'}[z]||z.split('_').map(x=>x[0].toUpperCase()+x.slice(1)).join(' '))
+let key=localStorage.teddyKey ||=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
+let syncAt,ranking=[],s,busy=false,deadline,toast
+function warn(m){$('msg').textContent=m;clearTimeout(toast);toast=setTimeout(()=>$('msg').textContent='',3800)}
+async function rpc(payload){
+ let r=await fetch('api.php',{method:'POST',headers:{'X-Game':'1','Content-Type':'application/json'},body:JSON.stringify({key,...payload})})
+ let data=await r.json();if(data.error)throw Error(data.error);return data
+}
+async function enterRoom(a){
+ if(!$('nick').value.trim())return warn('Digite seu nome.')
+ const input=a==='create'?$('newList').value.trim():'';const playlist=input?listId(input):'';if(input&&!playlist)return warn('Cole o link de uma playlist do YouTube com list=');await play(a,{playlist,code:$('code').value.trim().toUpperCase(),name:$('nick').value,dog,mode:+$('mode').value,public:+$('scope').value})
+}
+async function play(a,params={}){
+ if(busy){if(a!=='poll')warn('Sincronizando. Tente novamente.');return}
+ busy=true
+ try{
+ let next=await rpc({a,v:s?.v,code:s?.code,...params})
+ if(next.closed){localStorage.removeItem('sala'+next.code);if(localStorage.lastTeddy===next.code)localStorage.removeItem('lastTeddy');location.replace('./');return}
+ let changed=next.v!==s?.v;const previous=s
+ s=next;syncAt=Date.now();deadline=Date.now()+1000*(s.until-s.now)
+ if(!location.hash||location.hash.slice(1)!==s.code)history.replaceState(null,'','#'+s.code)
+ localStorage['sala'+s.code]='1';localStorage.lastTeddy=s.code
+ $('home').style.display='none'
+ if(changed){render();leaveControl();}playlistUI(s);if(s.me===0&&s.playlist&&['create','playlist'].includes(a)&&s.playlist===params.playlist)$('ytLoad').click();try{gameSounds(previous,s)}catch{}
+ if($('chatlog')&&$('chatlog').textContent!==s.chat.join('')){$('chatlog').innerHTML=s.chat.map(m=>`<div>${esc(m)}</div>`).join('');$('chatlog').scrollTop=99999}
+ }catch(e){warn(e.message)}finally{busy=false}
+}
+const btn=(a,text,k=-1)=>`<button onclick="play('${a}',{k:${k}})">${text}</button>`
+const link=()=>navigator.clipboard?.writeText(location.href).then(()=>warn('Convite copiado.')).catch(()=>prompt('Link da sala',location.href))||prompt('Link da sala',location.href)
+const nameOf=i=>esc(s.p[i].n)
+function players(){return s.p.map((q,i)=>`<div class="player ${s.turn===i?'current':''}" style="border-color:${colors[i]}"><button class=portrait aria-label="Ver ${title(q.d)}" onclick="portrait('${q.d}',${i})"><img src="${art(q.d)}"></button><div><b>${nameOf(i)}${q.bot?" · "+["","Fácil","Média","Difícil"][q.bot]:""}${i===s.me?' · você':''}</b><br><small>${q.left?'Desistiu':q.out?'Eliminado':q.jail?'Confinado · sem aluguel':title(q.d)}</small></div><b>${money(q.cash)}</b>${q.bot&&s.phase==='lobby'&&s.me===0?btn('removeBot','Remover',i):''}</div>`).join('')}
+function pos(i){if(s.board.length===48)return i<12?[i,0]:i<24?[12,i-12]:i<36?[36-i,12]:[0,48-i];return [Math.max(0,Math.min(11,Math.abs(i-16.5)-5.5)),Math.max(0,Math.min(11,Math.abs(i-27.5)-5.5))]}
+function draw(){
+ const cell=100/(1+s.board.length/4);if(!$('board').children.length){$('board').classList.toggle('map48',s.board.length===48);
+ $('board').innerHTML=s.board.map((b,i)=>{let [x,y]=pos(i);return `<button class=tile onclick="inspect(${i})" title="${title(b.name)}" style="grid-area:${y+1}/${x+1}"><img alt="${title(b.name)}" src="${art(b.name)}"><b id="flag${i}"></b></button>`}).join('')+'<div class=center id=center></div>'+s.p.map((q,i)=>`<img class=pawn id=p${i} src="${art(q.d)}">`).join('')
+ }
+ s.board.forEach((b,i)=>{let f=$('flag'+i),o=s.own[i];f.textContent=o?title(s.p[o[0]].d)+(o[1]?' '+o[1]+'⌂':''):'';f.style.background=o?colors[o[0]]:''})
+ s.p.forEach((q,i)=>{let [x,y]=pos(q.x),all=s.p.filter(a=>a.x===q.x&&!a.out),n=all.indexOf(q);Object.assign($('p'+i).style,{display:q.out?'none':'',left:(x*cell+(cell-6)/2+(n-(all.length-1)/2)*1.5)+'%',top:(y*cell+(cell-7)/2)+'%',zIndex:s.turn===i?5:2})})
+ let q=s.p[s.turn],z=s.phase==='jail'?'casinha':s.card
+ $('center').innerHTML=`<h2>${s.phase==='jail'?nameOf(s.turn)+' está na Casinha':title(z)}</h2><img src="${art(z)}" onclick="zoom()" alt="Ampliar carta"><div class=dice>${s.dice.map(x=>'⚀⚁⚂⚃⚄⚅'[x-1]).join(' ')}</div><strong>${s.phase==='jail'?'Aluguéis suspensos':esc(s.log[0]||'')}</strong><p>${s.paused?'Partida pausada':s.phase==='over'?'Fim da partida':'Vez de '+nameOf(s.turn)}</p>`
+}
+function controls(){
+ let q=s.p[s.me],cur=s.p[s.turn],my=s.turn===s.me,ph=s.phase
+ if(s.paused)return 'Partida salva e pausada.'
+ if(ph==='over')return '<h2>Resultado final</h2>'+Object.entries(s.scores).sort((a,b)=>b[1]-a[1]).map(([i,v])=>`<p>${v===Math.max(...Object.values(s.scores))?'🏆 ':''}${nameOf(i)} · ${money(v)}</p>`).join('')
+ if(q.out)return 'Você está assistindo à partida.'
+ if(ph==='auction'){
+ const u=s.auction,lead=u.who===s.me,v=u.price+(u.who<0?1:10),left=u.auto?.[s.me]
+ return '<h3>Leilão · '+title(s.board[cur.x].name)+'</h3><p>'+(u.who<0?'Abertura · '+money(v):nameOf(u.who)+' · '+money(u.price))+'</p>'+
+ '<button '+(lead||v>q.cash?'disabled':'')+' onclick="play(&quot;bid&quot;,{value:'+v+'})">'+(lead?'Você está na frente':v>q.cash?'Saldo insuficiente':(u.who<0?'Abrir por ':'+ $ 10 · Ofertar ')+money(v))+'</button>'+
+ (left===undefined?(q.cash>=v?btn('autoBid','Lance automático · 3×'):''):left?btn('cancelAuto','Cancelar automático · '+left+' restantes'):'<small>Automático encerrado</small>')+
+ '<small>Até 3 lances neste leilão. Se você não estiver na frente, o primeiro é imediato. Cada aumento é de $ 10. Cancelar mantém o lance já feito.</small>'
+ }
+ if(s.trade?.to===s.me)return '<h3>Proposta de '+nameOf(s.turn)+'</h3>Receba '+bundleText(s.trade.give)+'<p>Entregue '+bundleText(s.trade.want)+'</p>'+btn('accept','Aceitar')+btn('reject','Recusar')
+ if(!my)return 'Aguardando '+nameOf(s.turn)+'…'
+ let ui={roll:btn('roll','Lançar dados'),end:btn('end',s.extra?'Jogar novamente':'Encerrar turno'),offer:btn('buy','Comprar · '+money(s.board[q.x].cost[0]||0))+btn('pass','Abrir leilão'),debt:'Venda casas ou negocie para cobrir a dívida.'+'<button onclick="if(confirm(\'Declarar falência?\'))play(\'bankrupt\')">Declarar falência</button>',jail:'<h3>Saída da Casinha</h3>Tentativa '+q.jail+' de 3'+btn('pay','Pagar $ 100 × soma dos dados')+(q.free?btn('free','Usar saída livre'):'<button disabled>Sem carta de saída</button>')+btn('try','Tentar uma dupla')}[ph]
+ return ui+(s.trade?btn('reject','Cancelar proposta'):'<button class=alt onclick="trade()">Negociar</button>')
+}
+function render(){
+ if($('soundbar').parentElement!==$('roomAudio')){$('roomAudio').append($('soundbar'));$('roomAudio').hidden=false}
+
+ if(s.phase==='lobby'){
+ $('game').innerHTML=`<section class=banner><img src="jogo/00_Emblema_Central_Teddy.jpg"><h2>Sala ${s.code}</h2><p>${durationText(s)} · ${s.rules.seconds}s · ${money(s.rules.cash)} por jogador</p>${players()}${botUI()}<div class=row><button onclick="link()">Copiar convite</button>${s.me===0&&s.p.length>1?btn('start','Iniciar partida'):'Aguardando jogadores'}</div><a href="./">Início</a></section>`;return}
+ if(!$('board'))$('game').innerHTML=`<header><h2>Império do Teddy</h2><span id=round></span><b id=timer></b><span id=clock></span><button class=alt onclick="link()">${s.code} · Copiar</button><span id=pause></span><a href="./">Início</a></header><div class=layout><div class=board id=board></div><section><div class=controls id=controls></div><div id=players></div><details open><summary>Meus bens e cartas</summary><div id=assets></div></details><small>Toque em uma casa do tabuleiro para ver a carta e as ações.</small></section><section><h3>Histórico</h3><div class=log id=log></div></section><section><h3>Conversa</h3><div id=chatlog class=log></div><form class=chat onsubmit="event.preventDefault();play('chat',{text:$('text').value});$('text').value=''"><input id=text maxlength=150 required placeholder="Mensagem"><button>Enviar</button></form></section></div>`
+ $('round').textContent='Rodada '+s.round+(s.limit?' / '+s.limit:'')
+ $('pause').innerHTML=s.me===(s.host??0)&&s.phase!=='over'?btn('pause',s.paused?'Retomar':'Salvar e pausar'):''
+ updateTimer();$('players').innerHTML=players();$('controls').innerHTML=controls();$('log').innerHTML=s.log.map(l=>'<div>'+esc(l)+'</div>').join('')
+ let q=s.p[s.me];$('assets').innerHTML=`<small>Saída ${q.free} · Compra livre ${q.buy} · Bloqueio ${q.block}</small><br>`+estates(s.me)
+ draw()
+}
+const modal=document.createElement('dialog');document.body.append(modal)
+function show(html){modal.className='';modal.innerHTML='<button style="float:right" onclick="modal.close()">×</button>'+html;modal.showModal()}
+function zoom(){fx('card');show($('center').querySelector('img').outerHTML.replace('onclick="zoom()"',''))}
+function inspect(k){fx('card');
+ let b=s.board[k],o=s.own[k],q=s.p[s.me],actions=''
+ if(o&&s.turn===s.me&&!s.paused&&!['auction','over'].includes(s.phase)){
+ if(o[0]===s.me&&b.cost.length>1)actions=(o[1]<4?btn('build','Construir · '+money(b.cost[2]),k):'')+(o[1]?btn('sell','Vender casa · '+money(Math.floor(b.cost[2]/2)),k):'')
+ if(o[0]!==s.me&&q.buy&&!o[1])actions=btn('take','Compra livre · '+money(b.cost[0]),k)}
+ show(`<h2>${title(b.name)}</h2><img src="${art(b.name)}"><p>${o?nameOf(o[0])+' · '+o[1]+' casas':''} ${b.cost.length>1?'Grupo '+b.group+' · '+s.board.filter(x=>x.group===b.group).map(x=>title(x.name)).join(', '):''}</p><div class=row onclick="modal.close()">${actions}</div>`)
+}
+const labels={free:'Saída livre',block:'Anular compra',buy:'Compra livre'}
+function bundleText(b){return [money(b.cash),...b.items.map(k=>labels[k]||estateTag(k,'span'))].join(' + ')}
+function options(i,id){
+ let q=s.p[i],keys=Object.keys(s.own).filter(k=>s.own[k][0]===i).map(Number)
+ for(let k in labels)for(let j=0;j<q[k];j++)keys.push(k)
+ return `<input type=number min=0 value=0 max=${Math.max(0,q.cash)} id="${id}cash">`+estates(i,id)+keys.filter(k=>typeof k==='string').map(k=>`<label><input type=checkbox name=${id} value=${k}> ${labels[k]||title(s.board[k].name)}</label>`).join('')
+}
+function bundle(id){return {cash:+$(id+'cash').value,items:[...modal.querySelectorAll('input[name='+id+']:checked')].map(x=>labels[x.value]?x.value:+x.value)}}
+function trade(){
+ show(`<h2>Negociar</h2><select id=to onchange="$('want').innerHTML=options(+this.value,'want')">${s.p.map((q,i)=>i!==s.me&&!q.out?'<option value='+i+'>'+nameOf(i)+'</option>':'').join('')}</select><h3>Ofereço</h3>${options(s.me,'give')}<h3>Quero receber</h3><div id=want></div><button onclick="play('trade',{to:+$('to').value,give:bundle('give'),want:bundle('want')});modal.close()">Enviar proposta</button>`)
+ $('want').innerHTML=options(+$('to').value,'want')
+}
+setInterval(()=>{if(s&&!busy&&s.phase!=='over')play('poll')},1500)
+setInterval(()=>{updateTimer();if($('clock'))$('clock').textContent=s.paused||s.phase==='over'?'':Math.max(0,Math.ceil((deadline-Date.now())/1000))+'s · turno'},250)
+async function init(){
+ let code=$('code').value.toUpperCase()
+ if(code&&localStorage['sala'+code])return play('poll',{code})
+ let last=localStorage.lastTeddy
+ const resume=last&&!code&&/^[0-9A-F]{8}$/.test(last)?`<button class=alt onclick="play('poll',{code:'${last}'})">Retomar ${last}</button>` : ''
+ try{let l=await rpc({a:'list',last});ranking=l.rank;if(l.resume)$('rooms').innerHTML=resume
+ $('rooms').innerHTML+='<details><summary>Salas públicas ('+l.rooms.length+')</summary>'+l.rooms.map(r=>`<button onclick="$('code').value='${r.code}';enterRoom('join')">${r.code} · ${durationText(r)} · ${esc(r.players.join(', '))}</button>`).join('')+'</details><button class=alt style="width:100%" onclick="showRank()">🏆 Ranking e conquistas</button>'
+ }catch(e){warn(e.message)}
+}
+init()
+
+function durationText(r){return r.duration?r.duration/60+' min':r.limit?r.limit+' rodadas':'Até o fim'}
+function updateTimer(){
+ if(!$('timer')||!s?.duration)return
+ let left=Math.max(0,s.duration-s.elapsed-(s.paused||s.phase==='over'?0:Math.floor((Date.now()-syncAt)/1000)))
+ $('timer').textContent='Partida · '+String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')
+}
+function portrait(d,i){fx('card');
+ let q=i===undefined?null:s.p[i]
+ show(`<h2>${title(d)}</h2><img class=fullDog alt="${title(d)}" src="${art(d)}">${q?`<h3>${nameOf(i)}</h3>${money(q.cash)} · ${Object.values(s.own).filter(o=>o[0]===i).length} propriedades<p>Casinha · ${q.stats?.jail||0} confinamentos<br>Aluguel perdido · ${money(q.stats?.lost||0)}</p>`:`<p>Todos os personagens começam com as mesmas condições.</p><button onclick="modal.close()">Jogar com ${title(d)}</button>`}`)
+}
+function badges(r){
+ const purchases=Object.values(r.props).reduce((v,n)=>v+n,0)
+ return [
+ ['🐾 Primeiros passos',r.games,1,'partida concluída'],
+ ['🥇 Dono do tabuleiro',r.wins,3,'vitórias'],
+ ['👑 Imperador',r.wins,10,'vitórias'],
+ ['🗺️ Explorador',r.rounds,100,'rodadas jogadas'],
+ ['🏘️ Colecionador',purchases,25,'aquisições'],
+ ['💎 Grande fortuna',r.cash,25000,'em caixa acumulado'],
+ ['⏳ Veterano',r.seconds,18000,'horas de jogo'],
+ ['🏠 Inquilino da Casinha',r.jail,5,'confinamentos',true],
+ ['🪙 Aluguel evaporado',r.lost,1000,'em aluguéis perdidos na Casinha',true],
+ ['🔑 Morador permanente',Math.min(1,r.jail/10,r.lost/2500),1,'10 confinamentos e $ 2.500 perdidos',true]]
+}
+function showRank(){
+ show(`<h2>🏆 Ranking</h2><p class=caption>Partidas concluídas · classificação por vitórias, caixa e rodadas. Toque no nome para ver os detalhes.</p>
+ ${ranking.length?`<div class=scroll><table><thead><tr><th>Jogador</th><th>Jogos</th><th>Rodadas</th><th>Vitórias</th><th>Caixa total</th><th>Perfil</th></tr></thead><tbody>${ranking.map((r,i)=>`<tr><td><button class=alt onclick="profile(${i})">${i+1}. ${esc(r.name)}</button></td><td>${r.games}</td><td>${r.rounds}</td><td>${r.wins}</td><td>${money(r.cash)}</td><td><button onclick="profile(${i})">Detalhes</button></td></tr>`).join('')}</tbody></table></div>`:'<p>A primeira partida concluída abre o ranking.</p>'}
+ <p class=caption>O caixa total soma os saldos finais. Cada perfil é vinculado ao navegador usado para jogar. Estatísticas detalhadas começam nesta atualização.</p><button class=alt onclick="medals()">Ver títulos e prêmios</button>`)
+ modal.className='wide'
+}
+function medals(r=null){
+ show(`<h2>Títulos e prêmios</h2><p>As medalhas são individuais e não alteram o saldo.</p><div class=badges>${badgeHTML(r||{games:0,rounds:0,wins:0,cash:0,seconds:0,jail:0,lost:0,props:{}})}</div><button onclick="showRank()">Voltar ao ranking</button>`);modal.className='wide'
+}
+function badgeHTML(r){
+ return badges(r).map(([n,v,target,desc,bad])=>{
+ let fmt=x=>desc.includes('horas')?(x/3600).toLocaleString('pt-BR',{maximumFractionDigits:2}):desc.startsWith('em ')?money(x):x
+ return `<div class="${v>=target?'earned '+(bad?'odd':''):''}"><b>${n}</b><small>${desc.startsWith('10 ')?desc:fmt(v)+' / '+fmt(target)+' '+desc}</small><progress max="${target}" value="${Math.max(0,v)}"></progress><small>${v>=target?'Medalha conquistada':'Em progresso'}</small></div>`}).join('')
+}
+function profile(i){
+ let r=ranking[i],props=Object.entries(r.props).sort((a,b)=>b[1]-a[1]),earned=badges(r).filter(b=>b[1]>=b[2])
+ let stats={'Jogos':r.games,'Vitórias':r.wins,'Rodadas':r.rounds,'Caixa acumulado':money(r.cash),'Maior pagamento feito':money(r.paid),'Maior recebimento':money(r.received),'Tempo jogado':Math.floor(r.seconds/3600)+'h '+Math.floor(r.seconds%3600/60)+'min '+r.seconds%60+'s','Confinamentos':r.jail,'Aluguéis perdidos':money(r.lost),'Medalhas':earned.length}
+ show(`<div class=profile><img src="${art(r.dog)}"><div><h2>${esc(r.name)}</h2>${earned.map(b=>b[0]).join(' · ')||'Em busca da primeira medalha'}</div></div><div class=stats>${Object.entries(stats).map(([k,v])=>`<div><small>${k}</small><strong>${v}</strong></div>`).join('')}</div>
+ <h3>Propriedades mais conquistadas</h3>${props.map(([k,v])=>`<p>${title(k)} · ${v}×</p>`).join('')||'Nenhuma aquisição registrada.'}
+ <p class=caption>Pagamentos incluem transações com o banco e jogadores. O tempo exclui pausas e períodos após a eliminação.</p><h3>Títulos e prêmios</h3><div class=badges>${badgeHTML(r)}</div><button onclick="showRank()">Voltar ao ranking</button>`)
+ modal.className='wide';modal.scrollTop=0
+}
+
+function botUI(){
+ if(s.me!==0||s.p.length>=s.rules.max)return ''
+ return `<div class=row><select id=level aria-label="Dificuldade da IA"><option value=1>IA · Fácil</option><option value=2 selected>IA · Média</option><option value=3>IA · Difícil</option></select><button onclick="play('addBot',{level:+$('level').value})">Adicionar IA</button></div><small>Jogue sozinho contra a IA ou convide amigos para as vagas restantes. Cada adversário joga com as mesmas regras.</small>`
+}
+let ac,master,shownList
+const level=$('fxLevel'),mute=$('muteFx')
+level.value=localStorage.teddyFxVolume||'.42'
+function soundSettings(){
+ const off=localStorage.teddyFxOff==='1'
+ mute.textContent=off?'Efeitos desligados':'Efeitos ligados'
+ mute.setAttribute('aria-pressed',String(!off))
+ if(master)master.gain.setTargetAtTime(off?0:+level.value,ac.currentTime,.012)
+}
+function unlock(){
+ try{
+ if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);soundSettings()}
+ if(ac.state==='suspended')ac.resume().catch(()=>{})
+ }catch{}
+}
+document.addEventListener('pointerdown',unlock,true)
+document.addEventListener('keydown',unlock,true)
+soundSettings()
+level.oninput=()=>{localStorage.teddyFxVolume=level.value;localStorage.teddyFxOff='0';soundSettings()}
+mute.onclick=()=>{localStorage.teddyFxOff=localStorage.teddyFxOff==='1'?'0':'1';soundSettings();fx('step')}
+$('testFx').onclick=()=>{unlock();if(!master)return warn('Áudio indisponível neste navegador.');if(localStorage.teddyFxOff==='1'||+level.value===0)return warn('Ative os efeitos e aumente o volume.');fx('dice')}
+function fx(kind,delay=0,count=1){
+ if(!master||localStorage.teddyFxOff==='1'||document.hidden)return
+ const start=ac.currentTime+delay
+ function hit(at,hz,len,vol,noise=false,end=hz){
+ let when=start+at,src,gain=ac.createGain()
+ if(noise){
+ const buffer=ac.createBuffer(1,Math.ceil(ac.sampleRate*len),ac.sampleRate),data=buffer.getChannelData(0)
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+ src=ac.createBufferSource();src.buffer=buffer
+ const filter=ac.createBiquadFilter();filter.type='bandpass';filter.frequency.setValueAtTime(hz,when);filter.frequency.exponentialRampToValueAtTime(end,when+len)
+ src.connect(filter);filter.connect(gain)
+ }else{
+ src=ac.createOscillator();src.frequency.setValueAtTime(hz,when);src.frequency.exponentialRampToValueAtTime(end,when+len);src.connect(gain)
+ }
+ gain.gain.setValueAtTime(.0001,when);gain.gain.linearRampToValueAtTime(vol,when+.003);gain.gain.exponentialRampToValueAtTime(.0001,when+len)
+ gain.connect(master);src.start(when);src.stop(when+len+.005)
+ }
+ if(kind==='dice')for(let i=0;i<11;i++){let t=.023*i+.002*i*i+Math.random()*.009;hit(t,1700+Math.random()*2400,.048,.46,true);hit(t,430+Math.random()*410,.038,.18,false,210)}
+ if(kind==='card'){hit(0,1200,.24,.56,true,6400);hit(.08,5600,.17,.32,true,800);hit(.16,620,.055,.12,false,150)}
+ if(kind==='step')for(let i=0;i<Math.min(count,12);i++){hit(i*.053,350,.061,.25,false,120);hit(i*.053,1200,.04,.17,true)}
+ if(kind==='coins')for(let i=0;i<3;i++){let f=1710+Math.random()*330;hit(.064*i,f,.19,.15);hit(.064*i,2.38*f,.09,.06);hit(.064*i,4200,.035,.25,true)}
+ if(kind==='door'){hit(0,155,.34,.5,false,44);hit(.035,480,.22,.5,true);hit(.15,3100,.1,.34,true)}
+ if(kind==='build'){hit(0,230,.12,.4,false,98);hit(.14,185,.14,.36,false,76)}
+ if(kind==='turn')hit(0,660,.16,.17,false,930)
+ if(kind==='over')for(let i=0;i<40;i++)hit(i*.032,800+Math.random()*1300,.12,.24,true)
+}
+function gameSounds(old,n){
+ if(!old||old.code!==n.code||old.v===n.v||n.paused)return
+ const i=old.turn,q=n.p[i],prev=old.p[i]
+ if(!q||!prev)return
+ if(n.phase==='over')return fx('over')
+ if(old.phase==='lobby'){if(n.phase!=='lobby')fx('dice');else fx('step');return}
+ const rolled=(old.phase==='roll'&&!['roll','lobby'].includes(n.phase))||(old.phase==='jail'&&n.phase!=='jail'&&prev.free===q.free)
+ if(rolled)fx('dice')
+ const move=(q.x-prev.x+n.board.length)%n.board.length
+ if(move)fx('step',rolled?.4:0,Math.min(move,n.board.length-move))
+ let at=rolled?.46+Math.min(move,n.board.length-move,12)*.053:.03
+ if(!prev.jail&&q.jail)fx('door',at)
+ else if(rolled&&(!n.board.some(b=>b.name===n.card)||n.phase==='offer'))fx('card',at)
+ if(Object.keys(n.own).some(k=>n.own[k][1]>(old.own[k]?.[1]||0)))fx('build',at)
+ else if(n.p.some((u,j)=>u.cash!==old.p[j]?.cash))fx('coins',at+.11)
+ if(n.turn!==old.turn&&n.turn===n.me)fx('turn',at+.18)
+}
+function listId(raw){
+ let v=raw.trim()
+ 
+ try{
+ const url=new URL(/^https?:\/\//i.test(v)?v:'https://'+v)
+ if(!['http:','https:'].includes(url.protocol)||!/(^|\.)youtube\.com$|^youtu\.be$/i.test(url.hostname))return ''
+ const id=url.searchParams.get('list')||''
+ return /^[A-Za-z0-9_-]{10,100}$/.test(id)?id:''
+ }catch{return ''}
+}
+function closeYT(){$('ytFrame').replaceChildren();$('ytBox').hidden=true;$('ytLoad').hidden=!shownList}
+function playlistUI(n){
+ const id=n.playlist||'',host=n.me===(n.host??0)
+ $('ytToggle').hidden=!host&&!id
+ $('ytForm').hidden=!host
+ if(shownList===id)return
+ shownList=id;closeYT()
+ $('ytToggle').textContent=id?'♫ Playlist disponível':'♫ Playlist do YouTube'
+ $('ytRemove').hidden=!id
+ $('ytStatus').textContent=id?'Playlist compartilhada. Carregue o player e pressione ▶ para ouvir neste dispositivo. Cada jogador controla sua reprodução.':'Nenhuma playlist compartilhada.'
+ $('ytLink').value=id?'https://www.youtube.com/playlist?list='+id:''
+ $('ytOpen').href=$('ytLink').value
+ if(id||host&&n.phase==='lobby')$('ytPanel').hidden=false
+ else if(!host)$('ytPanel').hidden=true
+}
+$('ytToggle').onclick=()=>$('ytPanel').hidden=!$('ytPanel').hidden
+$('ytForm').onsubmit=e=>{e.preventDefault();const id=listId($('ytLink').value);if(!id)return warn('Cole um link do YouTube com list=.');play('playlist',{playlist:id})}
+$('ytRemove').onclick=()=>play('playlist',{playlist:''})
+$('ytLoad').onclick=()=>{
+ if(!shownList)return
+ 
+ $('ytStatus').textContent='Pressione ▶ no YouTube para ouvir enquanto joga.';const frame=document.createElement('iframe')
+ frame.title='Playlist do YouTube';frame.allowFullscreen=true;frame.allow='encrypted-media; picture-in-picture';frame.referrerPolicy='strict-origin-when-cross-origin'
+ frame.src='https://www.youtube-nocookie.com/embed?listType=playlist&list='+encodeURIComponent(shownList)+'&playsinline=1'
+ $('ytFrame').replaceChildren(frame);$('ytBox').hidden=false;$('ytLoad').hidden=true
+}
+$('ytStop').onclick=closeYT
+
+
+const setPalette={verde:['#226345','#fff'],roxo:['#68387e','#fff'],turquesa:['#087980','#fff'],vinho:['#8b2148','#fff'],amarelo:['#ffe05a','#382900'],azul:['#2464a3','#fff'],laranja:['#b34514','#fff'],ouro:['#e7a83a','#342302'],rosa:['#f1adbd','#471729'],vermelho:['#ad2127','#fff'],marinho:['#172f57','#fff'],'-':['#424846','#fff3d3']}
+function estateTag(k,kind,id=''){
+ const b=s.board[k],group=b.group,[bg,fg]=setPalette[group]||setPalette['-'],houses=s.own[k]?.[1]||0
+ const label=title(b.name)+(houses?' · '+houses+' ⌂':'')
+ const tag=kind==='button'?' onclick="inspect('+k+')"':''
+ const box=kind==='label'?'<input type="checkbox" name="'+id+'" value="'+k+'">':''
+ return '<'+kind+' class="estate" style="--bg:'+bg+';--fg:'+fg+'" title="'+(group==='-'?'Transporte':title(group))+' · '+money(b.cost[0])+'"'+tag+'>'+box+label+'</'+kind+'>'
+}
+function estates(i,id=''){
+ let html=''
+ for(const group of Object.keys(setPalette)){
+ const all=s.board.map((b,k)=>b.group===group&&b.cost.length?k:-1).filter(k=>k>=0)
+ const mine=all.filter(k=>s.own[k]?.[0]===i)
+ if(!mine.length)continue
+ const done=group!=='-'&&mine.length===all.length
+ const meta=(group==='-'?'Transportes':title(group))+' '+mine.length+'/'+all.length+(done?' ✓':'')
+ html+='<div class="setRow">'+mine.map(k=>estateTag(k,id?'label':'button',id)).join('')+'<small class="'+(done?'done':'')+'">'+meta+'</small></div>'
+ }
+ return html
+}
+
+function leaveControl(){
+ const existing=$('leaveRoom');if(existing)existing.remove()
+ if(s.phase==='over')return
+ const lobby=s.phase==='lobby',btn=document.createElement('button')
+ btn.id='leaveRoom';btn.className='alt';btn.textContent=lobby?'Sair da sala':'Desistir'
+ btn.onclick=()=>show('<h2>'+(lobby?'Sair da sala?':'Desistir da partida?')+'</h2><p>'+(lobby?'Sua vaga ficará livre.':'Você sairá da partida sem poder voltar. Seus estados e transportes ficarão disponíveis para compra, as construções serão removidas e as cartas especiais voltarão ao baralho.')+'</p><div class=row><button onclick="modal.close()">Cancelar</button><button class=quitConfirm onclick="modal.close();play(&quot;withdraw&quot;)">'+(lobby?'Confirmar saída':'Confirmar desistência')+'</button></div>')
+ document.querySelector(lobby?'#game .banner .row:last-of-type':'#game header').append(btn)
+}

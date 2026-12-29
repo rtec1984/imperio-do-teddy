@@ -1,0 +1,48 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Império do Teddy</title><link rel="icon" href="/favicon.ico?v=teddy2" type="image/x-icon"><link rel="apple-touch-icon" href="/teddy.png?v=teddy2">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff3d0;background:radial-gradient(ellipse at 35% 20%,#176050,#062e28 65%,#031c19);font:16px system-ui;min-height:100vh}main{max-width:1120px;margin:auto;padding:24px}h1,h2,h3{font-family:Georgia;color:#ffe3a0;margin:10px 0}h1{font-size:clamp(32px,5vw,62px);letter-spacing:-2px}small,label{color:#e7cea0}button,input,select,textarea{font:inherit;border:1px solid #ba9558;border-radius:10px;padding:12px;min-width:0;max-width:100%}input,select,textarea{background:#fff7e6;color:#342316}button{background:linear-gradient(#ffde89,#e4a93f);color:#422407;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.15)}button:disabled{opacity:.55;cursor:default}.alt{color:#ffedc5;background:#114339}section{background:#052c26cc;border:1px solid #977b48;border-radius:20px;padding:22px;box-shadow:0 15px 42px #001b1877}.hero{display:grid;grid-template-columns: .83fr 1fr;align-items:center;gap:5%;min-height:90vh}.cover{width:100%;max-height:82vh;object-fit:contain;filter:drop-shadow(0 12px 22px #001b18)}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0}.row>*{flex:auto}.dogs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:16px 0}.dogs button{padding:3px;background:#ffffff08;border:1px solid transparent;color:#fff0ba;font-size:12px}.dogs .chosen{border-color:#ffdb86;background:#efbb4829}.dogs img{width:100%;height:95px;object-fit:contain}.tag{font-size:11px;letter-spacing:3px;color:#f9cf74;font-weight:bold}#msg{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#842727;padding:12px;border-radius:12px;z-index:10}#msg:empty{display:none}summary{cursor:pointer;color:#f7d897}details{margin:14px 0;line-height:1.55}
+@media(max-width:750px){main{padding:10px}.hero{display:block}.cover{height:26vh;margin:8px auto}section{padding:13px}.dogs img{height:66px}}
+#timer{color:#ffde8a}#game button.portrait{padding:0;background:none;border:none}dialog.wide{width:820px}dialog h2{padding-right:34px}.scroll{overflow:auto;clear:both}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #ffffff26;padding:12px 8px}td:first-child,th:first-child{text-align:left}td button{padding:7px;font-size:14px}.stats,.badges{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.stats div,.badges div{background:#ffffff0c;padding:12px;border-radius:12px;overflow-wrap:anywhere}.stats strong,.badges small{display:block;margin-top:5px}.badges div.earned{background:#af81292b;border:1px solid #d8ad54}.badges div.odd{background:#822c2c66;border-color:#f28e74}.badges progress{width:100%;accent-color:#edbe63}.profile{display:flex;gap:15px;align-items:center}.profile img{width:82px;margin:0}.profile h2{overflow-wrap:anywhere}.profile div{min-width:0}.hero section{min-width:0}dialog .fullDog{height:48vh;max-width:100%;object-fit:contain}dialog p{line-height:1.5}dialog .caption{font-size:14px;color:#dbcaa5}#timer:empty{display:none}@media(max-width:520px){.badges{grid-template-columns:1fr}dialog.wide{padding:10px}td:first-child,th:first-child{position:sticky;left:0;background:#073930}td,th{font-size:13px;padding:8px 4px}}
+#soundbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}#soundbar button,#ytBox button{font-size:14px;padding:8px}#fxLevel{width:94px;accent-color:#ffc355;padding:0}#localAudio{margin:6px 0;text-align:right;font-size:13px}#ytPanel,#ytBox{margin:14px auto;max-width:700px;background:#052c26;border:1px solid #977b48;padding:14px;border-radius:14px}#ytBox{max-width:510px}#ytFrame iframe{display:block;border:0;width:100%;aspect-ratio:16/9;min-width:200px;min-height:200px}#ytLink{flex:1 1 260px}#ytStatus{font-size:14px}#ytBox a{color:wheat}[hidden]{display:none!important}
+#soundbar{padding:10px;margin:14px 0 12px;border:1px solid #b59c6261;border-radius:12px;background:#001e1b66;gap:8px}
+#soundbar button{font-size:13px;padding:8px 10px;border-color:#bfa66591}
+#soundbar #fxLevel{flex:1 1 68px;min-width:54px;max-width:180px;cursor:pointer}
+#soundbar #ytToggle{flex:1 0 100%;color:#ffde89}
+#roomAudio{max-width:510px;margin:0 auto}
+#roomAudio #soundbar{background:#052c26;border-color:#977b48}
+.setRow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:5px 0}
+#assets{margin-top:6px}
+#game button.estate,dialog label.estate,.estate{display:inline-flex;align-items:center;gap:5px;background:var(--bg);color:var(--fg);border:1px solid #ffffff52;border-radius:8px;padding:6px 9px;font-size:13px;line-height:1.3;font-weight:650;cursor:pointer;max-width:100%;text-align:left;overflow-wrap:anywhere}
+.estate input{margin:0;accent-color:#094635}
+.estate:has(input:checked){outline:2px solid #ffe299;outline-offset:1px}
+.setRow small{font-size:11px;line-height:1.3;color:#e4d5b1}
+.setRow small.done{color:#a4f3be}
+.estate:focus-visible{outline:2px solid white}
+@media(max-width:450px){#soundbar{padding:7px;gap:5px}#soundbar button{font-size:12px;padding:7px}#soundbar #fxLevel{max-width:100px}}
+.board.map48{grid-template:repeat(13,minmax(0,1fr))/repeat(13,minmax(0,1fr))}.map48 .center{grid-area:2/2/13/13}#game #leaveRoom,dialog .quitConfirm{background:#702925;color:#fff1dc;border:1px solid #d98770}</style><link rel=stylesheet href="game.css">
+<main><div id="roomAudio" hidden></div>
+<div id=ytPanel hidden>
+<form id=ytForm hidden><label for=ytLink>Playlist da sala · YouTube</label>
+<div class=row><input id=ytLink placeholder="https://www.youtube.com/playlist?list=…" maxlength=2048 required><button>Usar playlist</button><button class=alt type=button id=ytRemove>Remover</button></div>
+<small>Somente o anfitrião pode mudar a lista. Use uma playlist pública ou não listada com vídeos que permitam incorporação.</small></form>
+<p id=ytStatus role=status></p>
+<button id=ytLoad hidden>Carregar player do YouTube</button>
+</div>
+<div id=ytBox hidden><div id=ytFrame></div><div class=row><a id=ytOpen target=_blank rel="noopener noreferrer">Abrir no YouTube</a><button class=alt id=ytStop>Fechar player</button></div></div>
+<div class=hero id=home><img class=cover src="jogo/Gemini_Generated_Image_c7277ee2a8f42115.jpeg" alt="Capa Império do Teddy"><section><div class=tag>BRASIL &nbsp; ✦ &nbsp; 2 A 6 JOGADORES</div><h1>Império do Teddy</h1>
+<p>Crie uma sala para jogar contra a IA ou com amigos.</p>
+<label>Seu nome<input id=nick maxlength=20 placeholder="Como quer ser chamado?" style="display:block;width:100%;margin:8px 0 18px"></label>
+<label>Escolha seu cãozinho</label><div class=dogs id=dogs></div>
+<div class=row><select id=mode aria-label="Duração da partida"><optgroup label="Rápida"><option value=20>Rápida · 20 rodadas</option><option value=-10>Rápida · 10 minutos</option></optgroup><optgroup label="Tradicional"><option selected value=120>Tradicional · 120 rodadas</option><option value=-60>Tradicional · 60 minutos</option></optgroup><option value=0>Completa · até o fim</option></select><select id=scope><option value=0>Privada</option><option value=1>Pública</option></select></div>
+<div id=soundbar>
+<button class=alt id=muteFx>Efeitos ligados</button><input type=range min=0 max=1 step=.01 id=fxLevel aria-label="Volume dos efeitos">
+<button class=alt id=testFx>Testar dados</button>
+<button class=alt id=ytToggle hidden>♫ Playlist do YouTube</button>
+</div><label>Playlist do YouTube · opcional ao criar a sala<input id="newList" inputmode="url" style="width:100%;display:block;margin:7px 0 14px" maxlength="2048" placeholder="https://www.youtube.com/playlist?list=…"></label><button style="width:100%" onclick="enterRoom('create')">Criar sala · IA ou amigos</button>
+<div class=row><input id=code maxlength=8 placeholder="Código da sala" style="width:45%;text-transform:uppercase"><button class=alt onclick="enterRoom('join')">Entrar</button></div>
+<div id=rooms></div><details><summary>Como jogar</summary>Comece com $ 3.000. Lance os dados, compre terrenos e complete grupos para construir. Ao passar pelo Início, ganhe $ 200 ou $ 400 se parar nele. Uma dupla dá outra jogada. Três seguidas levam à Casinha.<p>Na Casinha você não recebe aluguéis. Pague $ 100 vezes a soma de dois dados, use uma carta ou tente uma dupla. Na terceira falha, pague $ 100 e saia.</p>Vence quem tiver maior patrimônio ao final do tempo ou das rodadas ou quem sobreviver à falência dos demais.</details></section></div><div id=game></div></main><div id=msg role=alert></div>
+<script>
+const $=id=>document.getElementById(id),dogsList='teddy cherry cindy clara kiara mel'.split(' ');let dog='teddy';
+function choose(d){dog=d;$('dogs').innerHTML=dogsList.map(x=>'<button class="'+(x===dog?'chosen':'')+'" onclick="choose(this.value);portrait(this.value)" value="'+x+'"><img src="jogo/'+x+'.png">'+x[0].toUpperCase()+x.slice(1)+'</button>').join('')}
+choose(dog);$('code').value=location.hash.slice(1)
+</script><script src="game.js?v=10"></script></html>

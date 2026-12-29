@@ -1,0 +1,7 @@
+Império do Teddy • PHP 8.1 ou superior
+Use somente public como raiz web. Deixe data gravável pelo PHP e fora da raiz web. Mantenha engine.php e board.php junto às pastas. Publique com HTTPS. Não substitua data em atualizações.
+Painel em /admin.html. Configure TEDDY_ADMIN ou crie data/admin.txt com uma senha privada de pelo menos 12 caracteres. Sem senha o painel fica bloqueado. Imagens precisam de permissão de escrita apenas se quiser substituí-las no painel.
+Para testar no Windows com PHP no PATH, execute INICIAR.cmd. Use navegadores ou perfis distintos para cada jogador. A identidade fica no armazenamento local do navegador. Volte ao link original no mesmo perfil para reconectar. O anfitrião pode salvar e pausar.
+A rodada termina depois que todos os participantes ativos jogam. Na terceira tentativa de dupla sem sucesso o jogador paga $100 e sai, encerrando seu turno. A dupla de saída movimenta sem turno extra. A taxa voluntária usa um lançamento próprio. Bloqueio de compra é automático.
+O relógio é processado a cada consulta. Sem ação, o turno passa, ofertas vão a leilão, confinados tentam dupla e dívidas pendentes resultam em falência. O leilão dura 25 segundos e se estende se houver lance nos últimos 6 segundos.
+As salas ficam em arquivos e usam bloqueio de escrita. Indicado para grupos pequenos. Ranking e bloqueios usam identificador local, sem conta verificada. Para rodar a simulação execute php test.php.

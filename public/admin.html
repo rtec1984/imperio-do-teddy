@@ -1,0 +1,24 @@
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Gestão · Império do Teddy</title>
+<style>body{background:#073b33;color:#ffe7bb;font:16px system-ui;max-width:960px;margin:auto;padding:20px}button,input,select{padding:10px;border-radius:6px;border:none;margin:4px}button{background:#f8d189;cursor:pointer}label{display:inline-block}input[type=number]{width:76px}section{padding:12px;border-top:1px solid #978260}a{color:wheat}#msg{position:sticky;top:0;background:#072f2b;padding:10px}</style>
+<a href="./">Voltar ao jogo</a><h1>Gestão do Império</h1><input id=password type=password placeholder="Senha administrativa"><button onclick="load()">Acessar / atualizar</button><div id=msg></div><main id=panel></main>
+<script>
+let rules
+const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+async function load(save=false){
+try{
+let resp=await fetch('api.php',{method:'POST',headers:{'X-Game':'1'},body:JSON.stringify({a:'admin',password:$('password').value,rules:save?rules:undefined})}),data=await resp.json()
+if(data.error)throw Error(data.error)
+rules=data.rules
+let labels={cash:'Saldo inicial',max:'Vagas',seconds:'Segundos',start:'Início',walk:'Passeio ×',ride:'Transporte ×'}
+$('panel').innerHTML='<h2>Próximas partidas</h2>'+Object.keys(labels).map(k=>`<label>${labels[k]}<input type=number value=${rules[k]} onchange="rules.${k}=+this.value"></label>`).join('')+
+'<p><button onclick="load(true)">Salvar configurações e bloqueios</button></p><details><summary>Cartas · compra e aluguéis de 0 a 4 casas</summary><p>O aluguel de uma casa também é o custo de construção. O texto impresso nas imagens é fixo.</p>'+rules.board.map((b,i)=>b.cost.length?`<section>${b.name}<br>${b.cost.map((v,j)=>`<input type=number value=${v} onchange="rules.board[${i}].cost[${j}]=+this.value">`).join('')}</section>`:'').join('')+'</details>'+
+'<h2>Imagens</h2><select id=image>'+data.images.map(x=>'<option>'+x+'</option>').join('')+'</select><input type=file id=file accept="image/png,image/jpeg"><button onclick="upload()">Trocar imagem</button>'+
+'<h2>Salas e histórico · '+data.rooms.length+'</h2>'+data.rooms.map(r=>`<section>${r.code} · ${r.phase} · ${r.limit||'∞'} rodadas<br>${r.players.map((n,i)=>`<label><input type=checkbox value="${r.ids[i]}" ${rules.blocked.includes(r.ids[i])?'checked':''} onchange="block(this)"> Bloquear ${esc(n)}</label>`).join('')}</section>`).join('')+'<h2>Estatísticas</h2>'+data.rank.map(r=>esc(r.name)+' · '+r.wins+' vitórias / '+r.games+' partidas<br>').join('')
+$('msg').textContent=save?'Alterações salvas.':'Painel atualizado.'
+}catch(e){$('msg').textContent=e.message}}
+function block(el){rules.blocked=rules.blocked.filter(h=>h!==el.value);if(el.checked)rules.blocked.push(el.value);document.querySelectorAll('input[type=checkbox]').forEach(b=>b.checked=rules.blocked.includes(b.value))}
+async function upload(){
+if(!$('file').files[0]||!confirm('Substituir a imagem selecionada?'))return
+let form=new FormData();form.append('password',$('password').value);form.append('name',$('image').value);form.append('image',$('file').files[0])
+let r=await fetch('image.php',{method:'POST',headers:{'X-Game':'1'},body:form});$('msg').textContent=await r.text()}
+</script></html>

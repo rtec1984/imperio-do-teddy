@@ -1,0 +1,15 @@
+# Dados das salas e partidas (não expor no repo público)
+data/
+*.room
+*.room.*
+
+# Backups, compactados e logs
+*.zip
+*.bak
+*.log
+error_log
+
+# Ambiente e sistema
+.env
+.DS_Store
+Thumbs.db
