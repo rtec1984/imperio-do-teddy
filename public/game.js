@@ -126,9 +126,15 @@ function inspect(k){fx('card');
 const labels={free:'Saída livre',block:'Anular compra',buy:'Compra livre'}
 function bundleText(b){return [money(b.cash),...b.items.map(k=>labels[k]||estateTag(k,'span'))].join(' + ')}
 function options(i,id){
- let q=s.p[i],keys=Object.keys(s.own).filter(k=>s.own[k][0]===i).map(Number)
- for(let k in labels)if(i===s.me||k==='free')for(let j=0;j<q[k];j++)keys.push(k)
- return `<input type=number min=0 value=0 max=${Math.max(0,q.cash)} id="${id}cash">`+estates(i,id)+keys.filter(k=>typeof k==='string').map(k=>`<label><input type=checkbox name=${id} value=${k}> ${labels[k]||title(s.board[k].name)}</label>`).join('')
+ i=Number(i)
+ let q=s.p[i]
+ if(!q||q.out)return '<small>Jogador fora da partida.</small>'
+ let props=estates(i,id)
+ let cards=[]
+ for(let k in labels)if(i===s.me||k==='free')for(let n=0;n<Math.min(2,q[k]||0);n++)cards.push(k)
+ let cardsHtml=cards.map(k=>`<label><input type=checkbox name=${id} value=${k}> ${labels[k]}</label>`).join('')
+ let empty=(!props&&!cardsHtml)?'<small style="display:block;color:#b8cfc7;margin:6px 0">Sem propriedades sem casas ou cartas para negociar.</small>':''
+ return `<input type=number min=0 value=0 max=${Math.max(0,q.cash)} id="${id}cash">`+props+cardsHtml+empty
 }
 function bundle(id){return {cash:+$(id+'cash').value,items:[...modal.querySelectorAll('input[name='+id+']:checked')].map(x=>labels[x.value]?x.value:+x.value)}}
 function itemVal(i,k){
@@ -168,9 +174,15 @@ function autoTradeMin(){
  }
 }
 function trade(){
- show(`<h2>Negociar</h2><select id=to onchange="$('want').innerHTML=options(+this.value,'want');autoTradeMin()">${s.p.map((q,i)=>i!==s.me&&!q.out?'<option value='+i+'>'+nameOf(i)+'</option>':'').join('')}</select><h3>Ofereço</h3>${options(s.me,'give')}<div id=giveSum style="font-size:13px;color:#a4f3be;margin:6px 0 10px"></div><h3>Quero receber</h3><div id=want></div><div id=wantSum style="font-size:13px;color:#a4f3be;margin:6px 0 10px"></div><p id=tradeHint style="font-size:13px;color:#ffde89;margin:8px 0 12px"></p><button onclick="play('trade',{to:+$('to').value,give:bundle('give'),want:bundle('want')});modal.close()">Enviar proposta</button>`)
- $('want').innerHTML=options(+$('to').value,'want')
- modal.onchange=autoTradeMin;modal.oninput=autoTradeMin
+ const targets=s.p.map((q,i)=>i!==s.me&&!q.out?i:-1).filter(i=>i>=0)
+ if(!targets.length)return warn('Não há outros jogadores ativos para negociar.')
+ show(`<h2>Negociar</h2><select id=to>${targets.map(i=>'<option value='+i+'>'+nameOf(i)+'</option>').join('')}</select><h3>Ofereço</h3>${options(s.me,'give')}<div id=giveSum style="font-size:13px;color:#a4f3be;margin:6px 0 10px"></div><h3>Quero receber</h3><div id=want></div><div id=wantSum style="font-size:13px;color:#a4f3be;margin:6px 0 10px"></div><p id=tradeHint style="font-size:13px;color:#ffde89;margin:8px 0 12px"></p><button onclick="play('trade',{to:+$('to').value,give:bundle('give'),want:bundle('want')});modal.close()">Enviar proposta</button>`)
+ const toSel=$('to')
+ const syncWant=()=>{$('want').innerHTML=options(+toSel.value,'want');autoTradeMin()}
+ toSel.onchange=syncWant
+ syncWant()
+ modal.onchange=e=>{if(e.target!==toSel)autoTradeMin()}
+ modal.oninput=autoTradeMin
  autoTradeMin()
 }
 setInterval(()=>{if(s&&!busy&&s.phase!=='over')play('poll')},1500)
@@ -371,7 +383,7 @@ function estates(i,id=''){
  let html=''
  for(const group of Object.keys(setPalette)){
  const all=s.board.map((b,k)=>b.group===group&&b.cost.length?k:-1).filter(k=>k>=0)
- const mine=all.filter(k=>s.own[k]?.[0]===i)
+ const mine=all.filter(k=>s.own[k]?.[0]===Number(i)&&(!id||!(s.own[k]?.[1]>0)))
  if(!mine.length)continue
  const done=group!=='-'&&mine.length===all.length
  const meta=(group==='-'?'Transportes':title(group))+' '+mine.length+'/'+all.length+(done?' ✓':'')
