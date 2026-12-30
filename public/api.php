@@ -31,13 +31,71 @@ if(!is_file($marker)){
  }
  saveFile($marker,$archived);
 }
+$adminEmail=getenv('TEDDY_ADMIN_EMAIL')?:trim(@file_get_contents("$dir/admin_email.txt")?:'');
+check(filter_var($adminEmail,FILTER_VALIDATE_EMAIL),'E-mail administrativo não configurado.');
+$tokFile="$dir/admin_token.json";
+$sessFile="$dir/admin_session.json";
+$sessTtl=8*3600;
+if($a==='admin_send_token'){
+ $prev=is_file($tokFile)?json_decode(file_get_contents($tokFile),true):null;
+ if(is_array($prev)&&time()-($prev['sent']??0)<30)send(['ok'=>true,'message'=>'Aguarde 30 segundos antes de gerar outro token.']);
+ $token=strtoupper(bin2hex(random_bytes(8)));
+ saveFile($tokFile,['hash'=>hash('sha256',$token),'exp'=>time()+900,'sent'=>time()]);
+ $link='https://teddy.desenvolvedores.dev.br/admin.html?token='.$token;
+ $subj='=?UTF-8?B?'.base64_encode('Token de acesso · Gestão do Império do Teddy').'?=';
+ $body="Seu token de acesso administrativo (uso único, válido por 15 minutos):\n\n$token\n\nOu acesse diretamente pelo link:\n$link\n\nApós entrar, sua sessão fica ativa por 8 horas a partir do último acesso.";
+ $hdr="From: nao-responda@desenvolvedores.dev.br\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+ $sent=false;
+ if(function_exists('popen')){
+  $pipe=@popen('/usr/sbin/sendmail -t -i','w');
+  if(is_resource($pipe)){
+   $msg="To: $adminEmail\r\nFrom: nao-responda@desenvolvedores.dev.br\r\nSubject: $subj\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n$body\r\n";
+   fwrite($pipe,$msg);
+   $sent=(pclose($pipe)===0);
+  }
+ }
+ if(!$sent){
+  throw new Exception('Não foi possível enviar o e-mail via sendmail. Use SMTP autenticado.');
+ }
+ send(['ok'=>true,'message'=>'Token enviado para o e-mail autorizado.']);
+}
+if($a==='admin_login_token'){
+ $tok=strtoupper(trim((string)($in['token']??'')));
+ check(preg_match('/^[A-F0-9]{16}$/D',$tok),'Token inválido.');
+ check(is_file($tokFile),'Gere um novo token de acesso.');
+ $rec=json_decode(file_get_contents($tokFile),true);
+ check(is_array($rec)&&time()<=($rec['exp']??0)&&hash_equals($rec['hash']??'',hash('sha256',$tok)),'Token inválido ou expirado. Gere um novo.');
+ @unlink($tokFile);
+ $sid=bin2hex(random_bytes(32));
+ saveFile($sessFile,['hash'=>hash('sha256',$sid),'last'=>time()]);
+ send(['ok'=>true,'session'=>$sid]);
+}
+if($a==='admin_logout'){
+ $sid=(string)($in['session']??'');
+ if($sid&&is_file($sessFile)){
+  $rec=json_decode(file_get_contents($sessFile),true);
+  if(is_array($rec)&&hash_equals($rec['hash']??'',hash('sha256',$sid)))@unlink($sessFile);
+ }
+ send(['ok'=>true]);
+}
 $admin=$a==='admin';
 if($admin){
- $secret=getenv('TEDDY_ADMIN')?:trim(@file_get_contents("$dir/admin.txt")?:'');
- check(strlen($secret)>=12&&hash_equals($secret,$in['password']),'Configure ou confira a senha administrativa.');
+ $sid=(string)($in['session']??'');
+ check(preg_match('/^[a-f0-9]{64}$/D',$sid)&&is_file($sessFile),'Sessão expirada ou inválida. Gere um novo token de acesso.');
+ $rec=json_decode(file_get_contents($sessFile),true);
+ check(is_array($rec)&&time()-($rec['last']??0)<=$sessTtl&&hash_equals($rec['hash']??'',hash('sha256',$sid)),'Sessão expirada após 8h sem acesso. Gere um novo token.');
+ $rec['last']=time();saveFile($sessFile,$rec);
+ if(!empty($in['deleteRoom'])&&preg_match('/^[A-F0-9]{8}$/D',$in['deleteRoom'])){
+  $del="$dir/".$in['deleteRoom'].".room";if(is_file($del))@unlink($del);
+ }
  if(isset($in['rules'])){
  $new=$in['rules'];
- foreach(['cash'=>[1,999999],'seconds'=>[15,600],'max'=>[2,6],'start'=>[0,9999],'ride'=>[0,9999],'walk'=>[0,9999]] as $k=>[$min,$max]){check(is_int($new[$k])&&$new[$k]>=$min&&$new[$k]<=$max,"Valor inválido em $k");$rules[$k]=$new[$k];}
+ $spec=['cash'=>[1,999999],'seconds'=>[15,600],'max'=>[2,6],'start'=>[0,9999],'ride'=>[0,9999],'walk'=>[0,9999],'auction_open_pct'=>[10,200],'bank_sell_pct'=>[10,100],'trade_min_pct'=>[50,200],'trade_max_mult'=>[1,50],'jail_mult'=>[10,1000],'jail_fail_fee'=>[0,5000],'card_free'=>[0,5000],'card_block'=>[0,5000],'card_buy'=>[0,5000]];
+ foreach($spec as $k=>[$min,$max]){
+  if(!array_key_exists($k,$new))continue;
+  check(is_int($new[$k])&&$new[$k]>=$min&&$new[$k]<=$max,"Valor inválido em $k");
+  $rules[$k]=$new[$k];
+ }
  foreach($rules['board'] as $i=>$b)foreach($b['cost'] as $j=>$val){$v=$new['board'][$i]['cost'][$j];check(is_int($v)&&$v>0&&$v<=99999);$rules['board'][$i]['cost'][$j]=$v;}
  $rules['blocked']=array_values(array_filter($new['blocked'],fn($x)=>is_string($x)&&preg_match('/^[a-f0-9]{64}$/D',$x)));saveFile($cfg,$rules);}
 }
@@ -45,10 +103,12 @@ if($admin||$a==='list'){
  $rooms=[];$rank=[];
  foreach(glob("$dir/*.room") as $file){
  $s=json_decode(file_get_contents($file),true);if(!$s)continue;if(expireGame($s)){$s['v']++;saveFile($file,$s);}
- if($admin||($s['public']&&$s['phase']==='lobby'&&count($s['p'])<$s['rules']['max']))$rooms[]=['code'=>$s['code'],'phase'=>$s['phase'],'players'=>array_column($s['p'],'n'),'ids'=>$admin?array_column($s['p'],'hash'):[],'limit'=>$s['limit'],'duration'=>$s['duration']??0];
+ if($admin||($s['public']&&$s['phase']==='lobby'&&count($s['p'])<$s['rules']['max']))$rooms[]=['code'=>$s['code'],'phase'=>$s['phase'],'round'=>$s['round']??1,'paused'=>!empty($s['paused']),'public'=>!empty($s['public']),'players'=>array_column($s['p'],'n'),'ids'=>$admin?array_column($s['p'],'hash'):[],'limit'=>$s['limit'],'duration'=>$s['duration']??0];
  if($s['phase']==='over'&&!in_array($s['code'],$excluded,true))addRank($rank,$s);
  }
- usort($rank,fn($a,$b)=>[$b['wins'],$b['cash'],$b['rounds']]<=>[$a['wins'],$a['cash'],$a['rounds']]);send(['images'=>$admin?array_map('basename',glob(__DIR__.'/jogo/*')):[],'rules'=>$admin?$rules:null,'rooms'=>$rooms,'rank'=>$rank,'resume'=>preg_match('/^[A-F0-9]{8}$/D',$in['last']??'')&&is_file($dir.'/'.$in['last'].'.room')]);
+ usort($rank,fn($a,$b)=>[$b['wins'],$b['cash'],$b['rounds']]<=>[$a['wins'],$a['cash'],$a['rounds']]);
+ $outRules=$admin?array_merge(['auction_open_pct'=>100,'bank_sell_pct'=>50,'trade_min_pct'=>100,'trade_max_mult'=>10,'jail_mult'=>100,'jail_fail_fee'=>100,'card_free'=>150,'card_block'=>200,'card_buy'=>600],$rules):null;
+ send(['images'=>$admin?array_map('basename',glob(__DIR__.'/jogo/*')):[],'rules'=>$outRules,'rooms'=>$rooms,'rank'=>$rank,'resume'=>preg_match('/^[A-F0-9]{8}$/D',$in['last']??'')&&is_file($dir.'/'.$in['last'].'.room')]);
 }
 $key=$in['key'];check(preg_match('/^[a-f0-9]{32}$/D',$key));$hash=hash('sha256',$key);check(!in_array($hash,$rules['blocked'],true),'Acesso bloqueado.');
 $new=$a==='create';$code=$new?strtoupper(bin2hex(random_bytes(4))):$in['code'];

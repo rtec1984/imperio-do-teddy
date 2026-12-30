@@ -1,3 +1,6 @@
+const DOG_COLORS={teddy:'#c93636',cherry:'#181b1e',cindy:'#e5be2d',clara:'#2464b3',kiara:'#f4efe4',mel:'#227a4d'}
+const dogColor=d=>DOG_COLORS[String(d||'').toLowerCase()]||'#d2a95b'
+const dogText=d=>['kiara','cindy'].includes(String(d||'').toLowerCase())?'#1d1810':'#ffffff'
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const money=v=>'$ '+v.toLocaleString('pt-BR'),colors=['#d85444','#368bd1','#bf6ed4','#23945b','#d79225','#6564bd']
 const art=z=>'jogo/'+z+(dogsList.includes(z)||z==='compra_livre_anulada'?'.png':'.jpeg')
@@ -31,7 +34,7 @@ async function play(a,params={}){
 const btn=(a,text,k=-1)=>`<button onclick="play('${a}',{k:${k}})">${text}</button>`
 const link=()=>navigator.clipboard?.writeText(location.href).then(()=>warn('Convite copiado.')).catch(()=>prompt('Link da sala',location.href))||prompt('Link da sala',location.href)
 const nameOf=i=>esc(s.p[i].n)
-function players(){return s.p.map((q,i)=>`<div class="player ${s.turn===i?'current':''}" style="border-color:${colors[i]}"><button class=portrait aria-label="Ver ${title(q.d)}" onclick="portrait('${q.d}',${i})"><img src="${art(q.d)}"></button><div><b>${nameOf(i)}${q.bot?" · "+["","Fácil","Média","Difícil"][q.bot]:""}${i===s.me?' · você':''}${q.warns?' <span style="color:#ffde89" title="Advertências por tempo esgotado">⚠ '+q.warns+'/3</span>':''}</b><br><small>${q.left?'Desistiu':q.out?'Eliminado':q.jail?'Confinado · sem aluguel':title(q.d)}</small></div><b>${money(q.cash)}</b>${q.bot&&s.phase==='lobby'&&s.me===0?btn('removeBot','Remover',i):''}</div>`).join('')}
+function players(){return s.p.map((q,i)=>`<div class="player ${s.turn===i?'current':''}" style="border-color:${dogColor(q.d)}"><button class=portrait aria-label="Ver ${title(q.d)}" onclick="portrait('${q.d}',${i})"><img src="${art(q.d)}"></button><div><b>${nameOf(i)}${q.bot?" · "+["","Fácil","Média","Difícil"][q.bot]:""}${i===s.me?' · você':''}${q.warns?' <span style="color:#ffde89" title="Advertências por tempo esgotado">⚠ '+q.warns+'/3</span>':''}</b><br><small>${q.left?'Desistiu':q.out?'Eliminado':q.jail?'Confinado · sem aluguel':title(q.d)}</small></div><b>${money(q.cash)}</b>${q.bot&&s.phase==='lobby'&&s.me===0?btn('removeBot','Remover',i):''}</div>`).join('')}
 function pos(i){if(s.board.length===48)return i<12?[i,0]:i<24?[12,i-12]:i<36?[36-i,12]:[0,48-i];return [Math.max(0,Math.min(11,Math.abs(i-16.5)-5.5)),Math.max(0,Math.min(11,Math.abs(i-27.5)-5.5))]}
 function draw(){
  if($('board')&&!$('zoomBtn')){
@@ -47,7 +50,7 @@ function draw(){
  const cell=100/(1+s.board.length/4);if(!$('board').children.length){$('board').classList.toggle('map48',s.board.length===48);
  $('board').innerHTML=s.board.map((b,i)=>{let [x,y]=pos(i);return `<button class=tile onclick="inspect(${i})" title="${title(b.name)}" style="grid-area:${y+1}/${x+1}"><img alt="${title(b.name)}" src="${art(b.name)}"><b id="flag${i}"></b></button>`}).join('')+'<div class=center id=center></div>'+s.p.map((q,i)=>`<img class=pawn id=p${i} src="${art(q.d)}">`).join('')
  }
- s.board.forEach((b,i)=>{let f=$('flag'+i),o=s.own[i];f.textContent=o?title(s.p[o[0]].d)+(o[1]?' '+o[1]+'⌂':''):'';f.style.background=o?colors[o[0]]:''})
+ s.board.forEach((b,i)=>{let f=$('flag'+i),o=s.own[i];f.textContent=o?title(s.p[o[0]].d)+(o[1]?' '+o[1]+'⌂':''):'';const dg=o?s.p[o[0]].d:'';f.style.background=o?dogColor(dg):'';f.style.color=o?dogText(dg):'';f.style.textShadow=o&&['kiara','cindy'].includes(String(dg).toLowerCase())?'none':''})
  s.p.forEach((q,i)=>{let [x,y]=pos(q.x),all=s.p.filter(a=>a.x===q.x&&!a.out),n=all.indexOf(q);Object.assign($('p'+i).style,{display:q.out?'none':'',left:(x*cell+(cell-6)/2+(n-(all.length-1)/2)*1.5)+'%',top:(y*cell+(cell-7)/2)+'%',zIndex:s.turn===i?5:2})})
  let q=s.p[s.turn],z=s.phase==='jail'?'casinha':s.card
  let isTileCard=s.board.some(b=>b.name===z)
@@ -67,7 +70,8 @@ function draw(){
  let isProp=toTile&&Array.isArray(toTile.cost)&&toTile.cost.length>0
  let ownBadge=isProp?(destOwn?`<span class="move-badge owned">${nameOf(destOwn[0])}${destOwn[1]?' · '+destOwn[1]+'⌂':''}</span>`:`<span class="move-badge free">Livre</span>`):''
  let moveLine=s.phase==='jail'?'Aluguéis suspensos':`<div class="move-card"><img class="move-dog" src="${art(q.d)}" alt="${title(q.d)}"><div>${fromName?`<b>${fromName}</b> → `:''}<b>${toName}</b>${ownBadge}<div style="opacity:.85;font-size:11px">${logMsg}</div></div></div>`
- $('center').innerHTML=`<h2>${showTitle}</h2><img src="${art(showCard)}" onerror="this.onerror=null;this.src='jogo/sorte_reves.jpeg'" ${hideSecret?'':'onclick="zoom()"'} alt="${showTitle}"><div class="dice${rolling?' rolling':''}">${s.dice.map(x=>'⚀⚁⚂⚃⚄⚅'[x-1]).join(' ')}</div>${moveLine}<p>${s.paused?'Partida pausada':s.phase==='over'?'Fim da partida':'Vez de '+nameOf(s.turn)}</p>`
+ $('center').innerHTML=`<h2>${showTitle}</h2><img src="${art(showCard)}" onerror="this.onerror=null;this.src='jogo/sorte_reves.jpeg'" ${hideSecret?'':'onclick="zoom()"'} alt="${showTitle}"><div class="dice td-dice-pair" id="tdDicePair">${s.dice.map((x,idx)=>`<span class="td-die-slot"><span class="td-die${s.dice.length===2&&s.dice[0]===s.dice[1]&&!rolling?' is-double':''}" id="tdDie${idx}">${tdDieSvg(x)}</span><span class="td-die-shadow" id="tdShadow${idx}"></span></span>`).join('')}</div>${moveLine}<p>${s.paused?'Partida pausada':s.phase==='over'?'Fim da partida':'Vez de '+nameOf(s.turn)}</p>`
+ if(rolling&&s.dice.length)animateTdDice(s.dice,600)
  applyBoardZoom()
 }
 function controls(){
@@ -94,7 +98,7 @@ function controls(){
  }
  if(s.trade?.to===s.me)return '<h3>Proposta de '+nameOf(s.turn)+'</h3>Receba '+bundleText(s.trade.give)+'<p>Entregue '+bundleText(s.trade.want)+'</p>'+btn('accept','Aceitar')+btn('reject','Recusar')
  if(!my)return 'Aguardando '+nameOf(s.turn)+'…'
- let ui={roll:btn('roll','Lançar dados'),end:btn('end',s.extra?'Jogar novamente':'Encerrar turno'),offer:btn('buy','Comprar · '+money(s.board[q.x].cost[0]||0))+btn('pass','Abrir leilão'),debt:'Venda casas ou negocie para cobrir a dívida.'+'<button onclick="if(confirm(\'Declarar falência?\'))play(\'bankrupt\')">Declarar falência</button>',jail:'<h3>Saída da Casinha</h3>Tentativa '+q.jail+' de 3'+btn('pay','Pagar $ 100 × soma dos dados')+(q.free?btn('free','Usar saída livre'):'<button disabled>Sem carta de saída</button>')+btn('try','Tentar uma dupla')}[ph]
+ let ui={roll:btn('roll','Lançar dados'),end:btn('end',s.extra?'Jogar novamente':'Encerrar turno'),offer:btn('buy','Comprar · '+money(s.board[q.x].cost[0]||0))+btn('pass','Abrir leilão')+`<button class=alt onclick="play('skip')">Não fazer nada</button>`,debt:'Venda casas ou negocie para cobrir a dívida.'+'<button onclick="if(confirm(\'Declarar falência?\'))play(\'bankrupt\')">Declarar falência</button>',jail:'<h3>Saída da Casinha</h3>Tentativa '+q.jail+' de 3'+btn('pay','Pagar $ 100 × soma dos dados')+(q.free?btn('free','Usar saída livre'):'<button disabled>Sem carta de saída</button>')+btn('try','Tentar uma dupla')}[ph]
  return ui+(s.trade?btn('reject','Cancelar proposta'):'<button class=alt onclick="trade()">Negociar</button>')
 }
 function render(){
@@ -117,8 +121,8 @@ function inspect(k){fx('card');
  let b=s.board[k],o=s.own[k],q=s.p[s.me],actions=''
  if(o&&s.turn===s.me&&!s.paused&&!['auction','over'].includes(s.phase)){
  if(o[0]===s.me){
- if(b.cost.length>1)actions+=(o[1]<4?btn('build','Construir · '+money(b.cost[2]),k):'')+(o[1]?btn('sell','Vender casa · '+money(Math.floor(b.cost[2]/2)),k):'')
- if(!o[1])actions+=btn('sellProp','Vender ao banco · '+money(Math.floor(b.cost[0]/2)),k)+btn('auctionProp','Colocar em leilão',k)
+ if(b.cost.length>1)actions+=(o[1]<4?btn('build','Construir · '+money(b.cost[2]),k):'')+(o[1]?btn('sell','Vender casa · '+money(Math.floor(b.cost[2]/20)*10),k):'')
+ if(!o[1])actions+=btn('sellProp','Vender ao banco · '+money(Math.floor(b.cost[0]/20)*10),k)+btn('auctionProp','Colocar em leilão',k)
 }
  if(o[0]!==s.me&&q.buy&&!o[1])actions=btn('take','Compra livre · '+money(b.cost[0]),k)}
  show(`<h2>${title(b.name)}</h2><img src="${art(b.name)}"><p>${o?nameOf(o[0])+' · '+o[1]+' casas':''} ${b.cost.length>1?'Grupo '+b.group+' · '+s.board.filter(x=>x.group===b.group).map(x=>title(x.name)).join(', '):''}</p><div class=row onclick="modal.close()">${actions}</div>`)
@@ -134,7 +138,7 @@ function options(i,id){
  for(let k in labels)if(i===s.me||k==='free')for(let n=0;n<Math.min(2,q[k]||0);n++)cards.push(k)
  let cardsHtml=cards.map(k=>`<label><input type=checkbox name=${id} value=${k}> ${labels[k]}</label>`).join('')
  let empty=(!props&&!cardsHtml)?'<small style="display:block;color:#b8cfc7;margin:6px 0">Sem propriedades sem casas ou cartas para negociar.</small>':''
- return `<input type=number min=0 value=0 max=${Math.max(0,q.cash)} id="${id}cash">`+props+cardsHtml+empty
+ return `<input type=number min=0 step=10 value=0 max=${Math.max(0,q.cash)} id="${id}cash">`+props+cardsHtml+empty
 }
 function bundle(id){return {cash:+$(id+'cash').value,items:[...modal.querySelectorAll('input[name='+id+']:checked')].map(x=>labels[x.value]?x.value:+x.value)}}
 function itemVal(i,k){
@@ -156,7 +160,7 @@ function autoTradeMin(){
  let wantCash=+wc.value||0
  let wantTotal=wantItemsVal+wantCash
  let lvl=typeof target?.bot==='number'?target.bot:0
- let minTotal=lvl?Math.ceil(wantTotal*(1+.08*lvl)):0
+ let minTotal=lvl?Math.ceil(wantTotal*(1+.08*lvl)/10)*10:0
  let need=Math.max(0,minTotal-giveItemsVal)
  let maxCash=Math.max(0,s.p[s.me].cash)
  if(document.activeElement!==gc){
@@ -168,9 +172,25 @@ function autoTradeMin(){
  if(gs)gs.textContent=`Soma Ofereço: ${money(giveItemsVal)} (itens) + ${money(giveCash)} (dinheiro) = ${money(giveTotal)}`
  if(ws)ws.textContent=`Soma Quero: ${money(wantItemsVal)} (itens) + ${money(wantCash)} (dinheiro) = ${money(wantTotal)}`
  if(hint){
-  hint.textContent=lvl&&wantTotal>0
-   ?(need>maxCash?`Mínimo exato da IA: ${money(minTotal)} (faltam ${money(need)} em caixa; você tem ${money(maxCash)})`:`Mínimo exato da IA: ${money(minTotal)} · dinheiro preenchido: ${money(Math.min(need,maxCash))}`)
-   :''
+  if(lvl&&wantTotal>0){
+   hint.textContent=need>maxCash?`Mínimo exato da IA: ${money(minTotal)} (faltam ${money(need)} em caixa; você tem ${money(maxCash)})`:`Mínimo exato da IA: ${money(minTotal)} · dinheiro preenchido: ${money(Math.min(need,maxCash))}`
+  }else if(!lvl){
+   const cardBase={free:150,buy:600,block:200}
+   const bSum=arr=>arr.reduce((a,k)=>a+(typeof k==='string'?(cardBase[k]||0):(s.board[k]?.cost[0]||0)),0)
+   const gBase=bSum(giveItems),wBase=bSum(wantItems)
+   const gTot=giveCash+gBase,wTot=wantCash+wBase
+   if(wBase>0){
+    const ok=gTot>=wBase&&gTot<=wBase*10
+    hint.textContent=`Entre humanos · Ofereço: ${money(gTot)} · Faixa permitida: ${money(wBase)} (100%) a ${money(wBase*10)} (10×)${ok?' ✓':' — fora do limite'}`
+   }else if(gBase>0){
+    const ok=wTot>=gBase&&wTot<=gBase*10
+    hint.textContent=`Entre humanos · Quero: ${money(wTot)} · Faixa permitida: ${money(gBase)} (100%) a ${money(gBase*10)} (10×)${ok?' ✓':' — fora do limite'}`
+   }else{
+    hint.textContent=''
+   }
+  }else{
+   hint.textContent=''
+  }
  }
 }
 function trade(){
@@ -700,4 +720,47 @@ function renderMyAssets(i){
   }
  }
  box.innerHTML=body
+}
+
+const TD_PIPS={1:[[50,50]],2:[[26,26],[74,74]],3:[[26,26],[50,50],[74,74]],4:[[26,26],[74,26],[26,74],[74,74]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[26,24],[74,24],[26,50],[74,50],[26,76],[74,76]]}
+function tdDieSvg(v){
+ const n=Math.min(6,Math.max(1,Number(v)||1)),c=n===1?'#b22222':'#261a10',r=n===1?11:8.5
+ return `<svg viewBox="0 0 100 100" aria-hidden="true">${TD_PIPS[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('')}</svg>`
+}
+function animateTdDice(targets,dur=600){
+ if(window.__tdDiceRaf)cancelAnimationFrame(window.__tdDiceRaf)
+ const els=targets.map((_,i)=>$('tdDie'+i)),shs=targets.map((_,i)=>$('tdShadow'+i))
+ if(els.some(e=>!e))return
+ const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches
+ const isDouble=targets.length===2&&targets[0]===targets[1]
+ if(reduced){
+  els.forEach((e,i)=>{e.innerHTML=tdDieSvg(targets[i]);e.classList.toggle('is-double',isDouble)})
+  return
+ }
+ const t0=performance.now()
+ let last=targets.map((_,i)=>0),shown=targets.map(()=>1+Math.floor(Math.random()*6))
+ const rnd=ex=>{let v=1+Math.floor(Math.random()*6);return v===ex?(v%6)+1:v}
+ function step(now){
+  const elapsed=now-t0,p=Math.min(1,elapsed/dur),ease=1-Math.pow(1-p,3)
+  els.forEach((el,i)=>{
+   const interval=40+Math.pow(p,2)*175+(i*6)
+   if(p<0.92&&elapsed-last[i]>=interval){shown[i]=rnd(shown[i]);el.innerHTML=tdDieSvg(shown[i]);last[i]=elapsed}
+   const bounce=Math.abs(Math.sin(p*Math.PI*3+i*0.6))*(1-p)*22
+   const rot=(i%2?-1:1)*ease*720*(1-p*0.02)
+   const pop=p>0.88?1+Math.sin(((p-0.88)/0.12)*Math.PI)*0.14:1
+   el.style.transform=`translateY(${(-bounce).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${pop.toFixed(3)})`
+   if(shs[i]){shs[i].style.transform=`scale(${(1-bounce/58).toFixed(2)})`;shs[i].style.opacity=`${(0.42-bounce/100).toFixed(2)}`}
+  })
+  if(p<1){window.__tdDiceRaf=requestAnimationFrame(step)}
+  else{
+   window.__tdDiceRaf=0
+   els.forEach((el,i)=>{
+    el.innerHTML=tdDieSvg(targets[i])
+    el.style.transform='none'
+    el.classList.toggle('is-double',isDouble)
+    if(shs[i]){shs[i].style.transform='scale(1)';shs[i].style.opacity='0.35'}
+   })
+  }
+ }
+ window.__tdDiceRaf=requestAnimationFrame(step)
 }

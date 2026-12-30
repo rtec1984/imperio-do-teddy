@@ -1,24 +1,309 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Gestão · Império do Teddy</title>
-<style>body{background:#073b33;color:#ffe7bb;font:16px system-ui;max-width:960px;margin:auto;padding:20px}button,input,select{padding:10px;border-radius:6px;border:none;margin:4px}button{background:#f8d189;cursor:pointer}label{display:inline-block}input[type=number]{width:76px}section{padding:12px;border-top:1px solid #978260}a{color:wheat}#msg{position:sticky;top:0;background:#072f2b;padding:10px}</style>
-<a href="./">Voltar ao jogo</a><h1>Gestão do Império</h1><input id=password type=password placeholder="Senha administrativa"><button onclick="load()">Acessar / atualizar</button><div id=msg></div><main id=panel></main>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestão · Império do Teddy</title>
+<style>
+:root{
+  --bg:#062e28;--card:rgba(8,52,45,.92);--card2:rgba(4,31,27,.85);
+  --gold:#ffde89;--gold2:#e4a93f;--line:rgba(210,169,91,.4);
+  --text:#fff3d0;--muted:#c7d8cf;--ok:#8ef0b5;--danger:#d96c5a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 30% 10%,#155a4b,#062e28 60%,#031c19);color:var(--text);font:15px/1.45 system-ui,-apple-system,sans-serif;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:34px;height:34px;border-radius:50%;border:1px solid var(--gold)}
+.brand h1{font:700 clamp(20px,3vw,26px) Georgia,serif;color:var(--gold);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.login-box{max-width:440px;margin:28px auto}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+input,select,button{font:inherit;border-radius:10px;padding:10px 12px;min-height:42px;border:1px solid rgba(210,169,91,.5);max-width:100%}
+input,select{background:#fff8ea;color:#2b1e12;width:100%}
+input[readonly]{background:#e8dec8;color:#3d3020;font-weight:600}
+button{background:linear-gradient(var(--gold),var(--gold2));color:#3c2105;font-weight:700;cursor:pointer;border:none}
+button:hover{filter:brightness(1.08)}
+button.alt{background:#114339;color:var(--text);border:1px solid var(--line)}
+button.danger{background:#6e2521;color:#ffece6;border:1px solid #d47b6a}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#msg{position:sticky;top:8px;z-index:20;padding:10px 14px;border-radius:10px;background:#04241f;border:1px solid var(--line);color:var(--gold);margin-bottom:12px;font-size:14px}
+#msg:empty{display:none}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:22px;color:var(--gold);font-variant-numeric:tabular-nums}
+.kpi small{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--card2);color:var(--muted);border:1px solid var(--line);min-height:38px;padding:8px 14px;font-size:13px}
+.tabs button.active{background:#206756;color:#fff;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.room{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.room-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#1a5c4d;color:#d6ffea;border:1px solid rgba(142,240,181,.35)}
+.badge.off{background:#3b2d26;color:#e7c8b8;border-color:rgba(217,108,90,.4)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);padding:6px 10px;border-radius:8px;font-size:13px;cursor:pointer}
+.checks input{width:auto;min-height:auto;margin:0;accent-color:var(--gold2)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.12);text-align:right}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{color:var(--gold);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.board-item{background:var(--card2);border:1px solid rgba(210,169,91,.25);border-radius:10px;padding:10px;margin-bottom:8px}
+.board-item strong{display:block;color:var(--gold);margin-bottom:6px;text-transform:capitalize}
+.cost-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:6px}
+.cost-grid label{font-size:11px;color:var(--muted)}
+.cost-grid input{padding:7px 8px;min-height:36px;font-size:13px}
+.img-preview{max-height:140px;max-width:100%;border-radius:10px;border:1px solid var(--line);margin-top:8px;background:#031c19}
+.save-bar{position:sticky;bottom:10px;background:rgba(4,28,24,.96);border:1px solid var(--gold);border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;z-index:15}
+.hidden{display:none!important}
+@media(max-width:720px){
+  .wrap{padding:10px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .tabs button{flex:1 1 calc(50% - 4px);text-align:center}
+  .save-bar button{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <img src="jogo/00_Emblema_Central_Teddy.jpg" alt="Teddy">
+      <h1>Gestão do Império</h1>
+    </div>
+    <div class="row">
+      <a href="./" class="alt" style="padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#114339;color:#fff3d0">← Voltar ao jogo</a>
+      <button id="btnRefresh" class="alt hidden" onclick="load()">Atualizar</button>
+      <button id="btnLogout" class="alt hidden" onclick="logout()">Sair</button>
+    </div>
+  </header>
+
+  <div id="msg"></div>
+
+  <!-- Login por token -->
+  <section id="loginCard" class="card login-box">
+    <h2 style="margin:0 0 12px;font-family:Georgia,serif;color:var(--gold)">Acesso administrativo</h2>
+    <div class="field">
+      <label for="token">Token de acesso</label>
+      <input id="token" type="text" placeholder="Cole o token recebido por e-mail" autocomplete="one-time-code" style="text-transform:uppercase;letter-spacing:.08em;text-align:center;font-weight:700">
+    </div>
+    <div class="row" style="flex-direction:column;align-items:stretch">
+      <button onclick="loginWithToken()">Entrar no painel</button>
+      <button type="button" class="alt" onclick="sendToken()">Gerar e enviar token de acesso</button>
+    </div>
+    <small style="display:block;margin-top:10px;color:var(--muted)">O token de uso único é enviado para o e-mail autorizado cadastrado e muda a cada novo acesso. A sessão expira após 8 horas a partir do último acesso.</small>
+  </section>
+
+  <!-- Painel principal -->
+  <main id="panel" class="hidden"></main>
+</div>
+
 <script>
-let rules
-const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-async function load(save=false){
-try{
-let resp=await fetch('api.php',{method:'POST',headers:{'X-Game':'1'},body:JSON.stringify({a:'admin',password:$('password').value,rules:save?rules:undefined})}),data=await resp.json()
-if(data.error)throw Error(data.error)
-rules=data.rules
-let labels={cash:'Saldo inicial',max:'Vagas',seconds:'Segundos',start:'Início',walk:'Passeio ×',ride:'Transporte ×'}
-$('panel').innerHTML='<h2>Próximas partidas</h2>'+Object.keys(labels).map(k=>`<label>${labels[k]}<input type=number value=${rules[k]} onchange="rules.${k}=+this.value"></label>`).join('')+
-'<p><button onclick="load(true)">Salvar configurações e bloqueios</button></p><details><summary>Cartas · compra e aluguéis de 0 a 4 casas</summary><p>O aluguel de uma casa também é o custo de construção. O texto impresso nas imagens é fixo.</p>'+rules.board.map((b,i)=>b.cost.length?`<section>${b.name}<br>${b.cost.map((v,j)=>`<input type=number value=${v} onchange="rules.board[${i}].cost[${j}]=+this.value">`).join('')}</section>`:'').join('')+'</details>'+
-'<h2>Imagens</h2><select id=image>'+data.images.map(x=>'<option>'+x+'</option>').join('')+'</select><input type=file id=file accept="image/png,image/jpeg"><button onclick="upload()">Trocar imagem</button>'+
-'<h2>Salas e histórico · '+data.rooms.length+'</h2>'+data.rooms.map(r=>`<section>${r.code} · ${r.phase} · ${r.limit||'∞'} rodadas<br>${r.players.map((n,i)=>`<label><input type=checkbox value="${r.ids[i]}" ${rules.blocked.includes(r.ids[i])?'checked':''} onchange="block(this)"> Bloquear ${esc(n)}</label>`).join('')}</section>`).join('')+'<h2>Estatísticas</h2>'+data.rank.map(r=>esc(r.name)+' · '+r.wins+' vitórias / '+r.games+' partidas<br>').join('')
-$('msg').textContent=save?'Alterações salvas.':'Painel atualizado.'
-}catch(e){$('msg').textContent=e.message}}
-function block(el){rules.blocked=rules.blocked.filter(h=>h!==el.value);if(el.checked)rules.blocked.push(el.value);document.querySelectorAll('input[type=checkbox]').forEach(b=>b.checked=rules.blocked.includes(b.value))}
+const $=id=>document.getElementById(id)
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const money=v=>'$ '+Number(v||0).toLocaleString('pt-BR')
+const SKEY='teddy_admin_session'
+const urlToken=(new URLSearchParams(location.search).get('token')||'').trim().toUpperCase()
+
+let session=localStorage.getItem(SKEY)||''
+let rules=null, lastData=null, currentTab='active'
+
+function setMsg(txt){$('msg').textContent=txt||''}
+
+async function apiPost(payload){
+  const r=await fetch('api.php',{method:'POST',headers:{'X-Game':'1','Content-Type':'application/json'},body:JSON.stringify(payload)})
+  const d=await r.json()
+  if(d.error)throw new Error(d.error)
+  return d
+}
+
+async function sendToken(){
+  try{
+    setMsg('Gerando e enviando token...')
+    const d=await apiPost({a:'admin_send_token'})
+    setMsg(d.message||'Token enviado.')
+  }catch(e){setMsg(e.message)}
+}
+
+async function loginWithToken(optToken){
+  const tok=(optToken||$('token').value||'').trim().toUpperCase()
+  if(!tok)return setMsg('Informe o token recebido por e-mail.')
+  try{
+    const d=await apiPost({a:'admin_login_token',token:tok})
+    session=d.session
+    localStorage.setItem(SKEY,session)
+    $('token').value=''
+    if(location.search)history.replaceState({},'','admin.html')
+    await load()
+  }catch(e){setMsg(e.message)}
+}
+
+async function logout(){
+  try{if(session)await apiPost({a:'admin_logout',session})}catch(_){}
+  session='';localStorage.removeItem(SKEY)
+  rules=null;lastData=null
+  $('panel').classList.add('hidden');$('panel').innerHTML=''
+  $('btnRefresh').classList.add('hidden');$('btnLogout').classList.add('hidden')
+  $('loginCard').classList.remove('hidden')
+  setMsg('Sessão encerrada.')
+}
+
+async function load(save=false,deleteRoom=null){
+  if(!session){
+    $('loginCard').classList.remove('hidden')
+    $('panel').classList.add('hidden')
+    return
+  }
+  try{
+    const payload={a:'admin',session}
+    if(save&&rules)payload.rules=rules
+    if(deleteRoom)payload.deleteRoom=deleteRoom
+    const data=await apiPost(payload)
+    rules=data.rules;lastData=data
+    $('loginCard').classList.add('hidden')
+    $('panel').classList.remove('hidden')
+    $('btnRefresh').classList.remove('hidden')
+    $('btnLogout').classList.remove('hidden')
+    renderPanel()
+    setMsg(deleteRoom?'Sala '+deleteRoom+' removida.':save?'Alterações salvas com sucesso.':'Painel atualizado.')
+  }catch(e){
+    if(/sessão|token/i.test(e.message)){
+      session='';localStorage.removeItem(SKEY)
+      $('panel').classList.add('hidden');$('btnRefresh').classList.add('hidden');$('btnLogout').classList.add('hidden')
+      $('loginCard').classList.remove('hidden')
+    }
+    setMsg(e.message)
+  }
+}
+
+function setTab(t){currentTab=t;renderPanel()}
+
+function block(el){
+  rules.blocked=rules.blocked.filter(h=>h!==el.value)
+  if(el.checked)rules.blocked.push(el.value)
+  document.querySelectorAll('input[data-block]').forEach(b=>b.checked=rules.blocked.includes(b.value))
+}
+
+async function delRoom(code){
+  if(!confirm('Excluir permanentemente a sala '+code+'?'))return
+  await load(false,code)
+}
+
+function roomCard(r){
+  const isActive=!['over','abandoned'].includes(r.phase)
+  const meta=`${r.limit||'∞'} rodadas${r.duration?(' · '+Math.round(r.duration/60)+' min'):''}${r.round?(' · Rodada '+r.round):''}${r.paused?' · Pausada':''}`
+  return `<div class="room">
+    <div class="room-head">
+      <div><b style="color:var(--gold);letter-spacing:.04em">${esc(r.code)}</b> <span class="badge ${isActive?'':'off'}">${esc(r.phase)}</span> <small style="color:var(--muted)">${meta}</small></div>
+      <div class="row">
+        ${isActive?`<a href="./#${esc(r.code)}" target="_blank" style="font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#114339">Abrir</a>`:''}
+        <button class="danger" style="min-height:32px;padding:5px 10px;font-size:12px" onclick="delRoom('${esc(r.code)}')">Excluir</button>
+      </div>
+    </div>
+    ${r.players.length?`<div class="checks">${r.players.map((n,i)=>`<label><input type="checkbox" data-block value="${esc(r.ids[i])}" ${rules.blocked.includes(r.ids[i])?'checked':''} onchange="block(this)"> Bloquear ${esc(n)}</label>`).join('')}</div>`:'<small style="color:var(--muted)">Sem jogadores.</small>'}
+  </div>`
+}
+
+function renderPanel(){
+  const d=lastData;if(!d||!rules)return
+  const activeRooms=d.rooms.filter(r=>!['over','abandoned'].includes(r.phase))
+  const histRooms=d.rooms.filter(r=>['over','abandoned'].includes(r.phase))
+
+  const baseFields=[
+    ['cash','Saldo inicial ($)'],
+    ['max','Máx. vagas (2–6)'],
+    ['seconds','Segundos/turno'],
+    ['start','Início (+$)'],
+    ['walk','Passeio (× dados)'],
+    ['ride','Transporte (× dados)']
+  ]
+  const econFields=[
+    ['auction_open_pct','Abertura leilão jogador (%)'],
+    ['bank_sell_pct','Venda ao banco (%)'],
+    ['trade_min_pct','Troca humanos mín. (%)'],
+    ['trade_max_mult','Troca humanos máx. (×)'],
+    ['jail_mult','Saída Casinha (× dados)'],
+    ['jail_fail_fee','3ª falha Casinha ($)'],
+    ['card_free','Valor carta Saída livre ($)'],
+    ['card_block','Valor carta Anular ($)'],
+    ['card_buy','Valor carta Compra livre ($)']
+  ]
+  const costLabels=['Compra','0 casas (alug.)','1 casa / constr.','2 casas','3 casas','4 casas']
+
+  let body=''
+  if(currentTab==='active'){
+    body=`<div class="card"><h2 style="margin:0 0 10px;color:var(--gold);font-family:Georgia,serif">Salas ativas (${activeRooms.length})</h2>${activeRooms.length?activeRooms.map(roomCard).join(''):'<p style="color:var(--muted)">Nenhuma sala ativa no momento.</p>'}</div>`
+  }else if(currentTab==='hist'){
+    body=`<div class="card"><h2 style="margin:0 0 10px;color:var(--gold);font-family:Georgia,serif">Histórico de salas (${histRooms.length})</h2>${histRooms.length?histRooms.map(roomCard).join(''):'<p style="color:var(--muted)">Nenhuma sala finalizada ou abandonada.</p>'}</div>`
+  }else if(currentTab==='rank'){
+    body=`<div class="card"><h2 style="margin:0 0 10px;color:var(--gold);font-family:Georgia,serif">Ranking de jogadores (${d.rank.length})</h2>
+      ${d.rank.length?`<div class="scroll"><table><thead><tr><th>#</th><th>Jogador</th><th>Cão</th><th>Vitórias</th><th>Partidas</th><th>Caixa</th><th>Rodadas</th><th>Leilões</th><th>Casinha</th></tr></thead><tbody>
+      ${d.rank.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.name)}</b></td><td style="text-transform:capitalize">${esc(r.dog||'-')}</td><td>${r.wins||0}</td><td>${r.games||0}</td><td>${money(r.cash||0)}</td><td>${r.rounds||0}</td><td>${r.auctions||0}</td><td>${r.jail||0}</td></tr>`).join('')}
+      </tbody></table></div>`:'<p style="color:var(--muted)">Ainda não há partidas concluídas no ranking.</p>'}
+    </div>`
+  }else if(currentTab==='cfg'){
+    body=`<div class="card"><h2 style="margin:0 0 10px;color:var(--gold);font-family:Georgia,serif">Parâmetros da partida</h2>
+      <div class="grid">${baseFields.map(([k,l])=>`<div class="field"><label>${l}</label><input type="number" value="${rules[k]}" onchange="rules.${k}=+this.value"></div>`).join('')}</div>
+    </div>
+    <div class="card"><h2 style="margin:0 0 10px;color:var(--gold);font-family:Georgia,serif">Economia, leilões, trocas e cartas</h2>
+      <div class="grid">${econFields.map(([k,l])=>`<div class="field"><label>${l}</label><input type="number" value="${rules[k]??0}" onchange="rules.${k}=+this.value"></div>`).join('')}</div>
+    </div>
+    <div class="card"><details><summary style="cursor:pointer;color:var(--gold);font-weight:700">Cartas do tabuleiro · compra e aluguéis (0 a 4 casas)</summary>
+      <p style="font-size:12px;color:var(--muted)">O aluguel de 1 casa também é o custo de construção. O texto impresso nas imagens é fixo.</p>
+      ${rules.board.map((b,i)=>b.cost.length?`<div class="board-item"><strong>${esc(String(b.name).replaceAll('_',' '))}</strong><div class="cost-grid">${b.cost.map((v,j)=>`<label>${costLabels[j]||('Nível '+j)}<input type="number" value="${v}" onchange="rules.board[${i}].cost[${j}]=+this.value"></label>`).join('')}</div></div>`:'').join('')}
+    </details></div>`
+  }else if(currentTab==='img'){
+    const first=d.images[0]||''
+    body=`<div class="card"><h2 style="margin:0 0 10px;color:var(--gold);font-family:Georgia,serif">Gerenciar imagens (${d.images.length})</h2>
+      <div class="field"><label>Arquivo em public/jogo/</label><select id="image" onchange="const p=$('imgPrev');if(p)p.src='jogo/'+encodeURIComponent(this.value)">${d.images.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>
+      ${first?`<img id="imgPrev" class="img-preview" src="jogo/${encodeURIComponent(first)}" alt="Prévia">`:''}
+      <div class="field" style="margin-top:12px"><label>Nova imagem (PNG ou JPG)</label><input type="file" id="file" accept="image/png,image/jpeg"></div>
+      <button onclick="upload()">Trocar imagem selecionada</button>
+    </div>`
+  }
+
+  $('panel').innerHTML=`
+    <div class="kpis">
+      <div class="kpi"><b>${activeRooms.length}</b><small>Salas ativas</small></div>
+      <div class="kpi"><b>${histRooms.length}</b><small>Histórico</small></div>
+      <div class="kpi"><b>${d.rank.length}</b><small>No ranking</small></div>
+      <div class="kpi"><b>${rules.blocked.length}</b><small>Bloqueados</small></div>
+    </div>
+    <div class="tabs">
+      <button class="${currentTab==='active'?'active':''}" onclick="setTab('active')">Salas ativas (${activeRooms.length})</button>
+      <button class="${currentTab==='hist'?'active':''}" onclick="setTab('hist')">Histórico (${histRooms.length})</button>
+      <button class="${currentTab==='rank'?'active':''}" onclick="setTab('rank')">Ranking (${d.rank.length})</button>
+      <button class="${currentTab==='cfg'?'active':''}" onclick="setTab('cfg')">Configurações</button>
+      <button class="${currentTab==='img'?'active':''}" onclick="setTab('img')">Imagens</button>
+    </div>
+    ${body}
+    <div class="save-bar">
+      <small style="color:var(--muted)">Sessão ativa · expira em 8h de inatividade</small>
+      <button onclick="load(true)">Salvar configurações e bloqueios</button>
+    </div>
+  `
+}
+
 async function upload(){
-if(!$('file').files[0]||!confirm('Substituir a imagem selecionada?'))return
-let form=new FormData();form.append('password',$('password').value);form.append('name',$('image').value);form.append('image',$('file').files[0])
-let r=await fetch('image.php',{method:'POST',headers:{'X-Game':'1'},body:form});$('msg').textContent=await r.text()}
-</script></html>
+  const f=$('file')?.files[0]
+  if(!f)return setMsg('Selecione uma imagem PNG ou JPG.')
+  if(!confirm('Substituir a imagem '+$('image').value+'?'))return
+  const form=new FormData()
+  form.append('session',session)
+  form.append('name',$('image').value)
+  form.append('image',f)
+  const r=await fetch('image.php',{method:'POST',headers:{'X-Game':'1'},body:form})
+  setMsg(await r.text())
+  const p=$('imgPrev');if(p)p.src='jogo/'+encodeURIComponent($('image').value)+'?t='+Date.now()
+}
+
+$('token').addEventListener('keydown',e=>{if(e.key==='Enter')loginWithToken()})
+if(urlToken){loginWithToken(urlToken)}
+else if(session){load()}
+</script>
+</body>
+</html>

@@ -13,3 +13,5 @@ error_log
 .env
 .DS_Store
 Thumbs.db
+data/admin*
+*.bak[0-9]*

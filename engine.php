@@ -109,7 +109,7 @@ function applyMove(&$s,$id,$in){
   transferStat($s,$u['who'],$seller,$u['price']);
   if($seller>=0)$p[$seller]['cash']+=$u['price'];
   $o[$ak]=[$u['who'],0];
-  note($s,$p[$u['who']]['n'].' venceu o leilão de '.str_replace('_',' ',$s['board'][$ak]['name']).' por $'.$u['price'].'.');
+  note($s,$p[$u['who']]['n'].' venceu o leilão de '.str_replace('_',' ',$s['board'][$ak]['name']).' por $'.$u['price'].($seller>=0?' (+$'.$u['price'].' para '.$p[$seller]['n'].')':'').'.');
  }elseif($seller>=0){note($s,'Ninguém deu lance; '.str_replace('_',' ',$s['board'][$ak]['name']).' continua com '.$p[$seller]['n'].'.');}
  else note($s,'Leilão encerrado sem lances.');
  $prev=$u['prevPhase']??null;
@@ -148,6 +148,21 @@ function applyMove(&$s,$id,$in){
  $avail=$p[$owner];$seen=[];
  foreach($bundle['items'] as $item){if(in_array($item,['free','buy','block'],true))check(--$avail[$item]>=0);else{check(is_int($item)&&!isset($seen[$item])&&($o[$item][0]??-1)===$owner&&($o[$item][1]??0)===0);$seen[$item]=1;}}
  }
+ if(!isset($p[$t]['bot'])&&!isset($p[$j]['bot'])){
+  check($h['give']['cash']%10===0&&$h['want']['cash']%10===0,'Use múltiplos de $10 na negociação.');
+  $cardBase=['free'=>150,'buy'=>600,'block'=>200];
+  $baseSum=function($items)use($s,$cardBase){$sum=0;foreach($items as $it)$sum+=is_int($it)?($s['board'][$it]['cost'][0]??0):($cardBase[$it]??0);return $sum;};
+  $gBase=$baseSum($h['give']['items']);$wBase=$baseSum($h['want']['items']);
+  $gTot=$h['give']['cash']+$gBase;$wTot=$h['want']['cash']+$wBase;
+  if($wBase>0){
+   check($gTot>=$wBase,'Oferta mínima entre humanos: 100% do valor pedido ($'.$wBase.').');
+   check($gTot<=$wBase*10,'Oferta máxima entre humanos: 10× o valor pedido ($'.($wBase*10).').');
+  }
+  if($gBase>0){
+   check($wTot>=$gBase,'Contraproposta mínima entre humanos: 100% do valor oferecido ($'.$gBase.').');
+   check($wTot<=$gBase*10,'Contraproposta máxima entre humanos: 10× o valor oferecido ($'.($gBase*10).').');
+  }
+ }
  $s['trade']=$h;return;}
  $s['trade']=null;
  if($phase==='jail'&&in_array($a,['pay','free','try'])){
@@ -161,7 +176,8 @@ function applyMove(&$s,$id,$in){
  if($s['extra']&&++$s['double']===3){jail($s);return;}land($s,$sum);return;}
  if($a==='buy'&&$phase==='offer'){
  $x=$q['x'];$price=$s['board'][$x]['cost'][0];check($cash>=$price,'Saldo insuficiente.');$cash-=$price;transferStat($s,$t,-1,$price);$o[$x]=[$t,0];$phase='end';note($s,"$n comprou por $$price.");return;}
- if($a==='pass'&&$phase==='offer'){$s['auction']=['price'=>(int)ceil($s['board'][$q['x']]['cost'][0]/2)-1,'who'=>-1];$phase='auction';$s['until']=time()+25;return;}
+ if($a==='pass'&&$phase==='offer'){$s['auction']=['price'=>ceil10($s['board'][$q['x']]['cost'][0]/2)-1,'who'=>-1];$phase='auction';$s['until']=time()+25;return;}
+ if($a==='skip'&&$phase==='offer'){$phase='end';note($s,"$n optou por não comprar ".str_replace('_',' ',$s['board'][$q['x']]['name']).'.');return;}
  if($a==='end'&&$phase==='end'){advance($s);return;}
  if($a==='bankrupt'&&$phase==='debt'){
  $j=$s['credit'];foreach($o as $l=>$v)if($v[0]===$t){if($j>=0)$o[$l][0]=$j;else unset($o[$l]);}
@@ -173,23 +189,25 @@ function applyMove(&$s,$id,$in){
  else{$cash-=$c[0];$p[$j]['cash']+=$c[0];transferStat($s,$t,$j,$c[0]);$o[$k]=[$t,0];note($s,"$n usou Compra Livre.");}return;}
  if($a==='sellProp'){
  check($o[$k][0]===$t&&!$o[$k][1],'Venda as casas antes de vender a propriedade.');
- $val=intdiv($c[0],2);$cash+=$val;transferStat($s,-1,$t,$val);unset($o[$k]);
+ $val=floor10($c[0]/2);$cash+=$val;transferStat($s,-1,$t,$val);unset($o[$k]);
  note($s,"$n vendeu ".str_replace('_',' ',$b['name'])." ao banco por $$val.");
  recover($s,$before);return;
 }
 if($a==='auctionProp'){
  check($o[$k][0]===$t&&!$o[$k][1],'Venda as casas antes de leiloar a propriedade.');
- $s['auction']=['price'=>(int)ceil($c[0]/2)-1,'who'=>-1,'k'=>$k,'seller'=>$t,'prevPhase'=>$phase];
+ $s['auction']=['price'=>ceil10($c[0])-1,'who'=>-1,'k'=>$k,'seller'=>$t,'prevPhase'=>$phase];
  $phase='auction';$s['until']=time()+25;
  note($s,"$n colocou ".str_replace('_',' ',$b['name'])." em leilão!");
  return;
 }
 check($o[$k][0]===$t&&isset($c[2]));
  if($a==='build'){check(groupOwned($s,$t,$k),'Complete o grupo da mesma cor.');check($o[$k][1]<4&&$cash>=$c[2]);$cash-=$c[2];transferStat($s,$t,-1,$c[2]);$o[$k][1]++;return;}
- check($a==='sell'&&$o[$k][1]>0);$cash+=intdiv($c[2],2);transferStat($s,-1,$t,intdiv($c[2],2));$o[$k][1]--;recover($s,$before);
+ check($a==='sell'&&$o[$k][1]>0);$hv=floor10($c[2]/2);$cash+=$hv;transferStat($s,-1,$t,$hv);$o[$k][1]--;recover($s,$before);
 }
 
 
+function ceil10($v){return (int)(ceil($v/10)*10);}
+function floor10($v){return (int)(floor($v/10)*10);}
 function transferStat(&$s,$from,$to,$amount){
  if($from>=0)$s['p'][$from]['stats']['paid']=max($s['p'][$from]['stats']['paid']??0,$amount);
  if($to>=0)$s['p'][$to]['stats']['received']=max($s['p'][$to]['stats']['received']??0,$amount);
@@ -282,13 +300,13 @@ function decideBot($s,$i){
  if($ph==='auction'){
  $u=$s['auction'];if($u['who']===$i)return null;
  $k=$u['k']??$s['p'][$t]['x'];$base=$s['board'][$k]['cost'][0];
- $cap=min($money-$floor,[0,(int)($base*.65),$base,worth($s,$i,$k)][$l]);
+ $cap=min($money-$floor,[0,floor10($base*.65),$base,worth($s,$i,$k)][$l]);
  $value=nextOffer($u);
  return $value<=$cap?['a'=>'bid','value'=>$value]:null;
  }
  if(($s['trade']['to']??-1)===$i){
  $h=$s['trade'];$v=tradeValue($s,$i,$h['give']);$cost=tradeValue($s,$i,$h['want']);
- $min=(int)ceil($cost*(1+.08*$l));
+ $min=ceil10($cost*(1+.08*$l));
  if($money-$h['want']['cash']<0)return ['a'=>'reject','reason'=>'saldo insuficiente em caixa'];
  if($v>=$min)return ['a'=>'accept'];
  $diff=$min-$v;
