@@ -101,7 +101,21 @@ function applyMove(&$s,$id,$in){
  $q=&$p[$t];$cash=&$q['cash'];$n=$q['n'];$before=$cash;
  if($phase==='auction'){
  $u=&$s['auction'];
- if(in_array($a,['bid','autoBid','cancelAuto'],true)){check(($u['seller']??-1)!==$id,'Você não pode dar lance na própria propriedade.');makeOffer($s,$id,$in);return;}
+  if(in_array($a,['skipAuction','bid','autoBid','cancelAuto'],true)){
+   check(($u['seller']??-1)!==$id,'Você não pode ofertar na própria propriedade.');
+   check(empty($u['passed'][$id]),'Você já passou neste leilão.');
+   if($a==='skipAuction'){
+    check($u['who']!==$id,'Seu lance ainda está vencendo.');
+    $u['passed'][$id]=true;
+    unset($u['auto'][$id]);
+    note($s,$p[$id]['n'].' optou por não participar deste leilão.');
+   }else makeOffer($s,$id,$in);
+   foreach($p as $idx=>$person){
+    if($person['out'] || $idx===($u['seller']??-1) || $idx===$u['who'] || !empty($u['passed'][$idx]))continue;
+    if($person['cash']>=nextOffer($u))return;
+   }
+   $a='timeout';
+  }
  check($a==='timeout');
  $ak=$u['k']??$q['x'];$seller=$u['seller']??-1;
  if($u['who']>=0){

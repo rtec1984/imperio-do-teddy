@@ -91,9 +91,11 @@ function controls(){
  if(ph==='auction'){
  const u=s.auction,lead=u.who===s.me,seller=u.seller===s.me,v=u.price+(u.who<0?1:10),left=u.auto?.[s.me],ak=u.k??cur.x
  if(seller)return '<h3>Leilão · '+title(s.board[ak].name)+'</h3><p>'+(u.who<0?'Aguardando lances · abertura '+money(v):nameOf(u.who)+' está vencendo por '+money(u.price))+'</p><p style="color:#ffde89;font-size:13px">Você colocou esta propriedade em leilão e receberá o valor final.</p>'
+ if(u.passed?.[s.me])return '<h3>Leilão · '+title(s.board[ak].name)+'</h3><p>Você passou neste leilão.</p><small>'+(u.who<0?'Aguardando lances':nameOf(u.who)+' está vencendo por '+money(u.price))+'</small>';
  return '<h3>Leilão · '+title(s.board[ak].name)+'</h3><p>'+(u.who<0?'Abertura · '+money(v):nameOf(u.who)+' · '+money(u.price))+'</p>'+
  '<button '+(lead||v>q.cash?'disabled':'')+' onclick="play(&quot;bid&quot;,{value:'+v+'})">'+(lead?'Você está na frente':v>q.cash?'Saldo insuficiente':(u.who<0?'Abrir por ':'+ $ 10 · Ofertar ')+money(v))+'</button>'+
  (left===undefined?(q.cash>=v?btn('autoBid','Lance automático · 3×'):''):left?btn('cancelAuto','Cancelar automático · '+left+' restantes'):'<small>Automático encerrado</small>')+
+ (lead?'':btn('skipAuction','Não participar do leilão'))+
  '<small>Até 3 lances neste leilão. Se você não estiver na frente, o primeiro é imediato. Cada aumento é de $ 10. Cancelar mantém o lance já feito.</small>'
  }
  if(s.trade?.to===s.me)return '<h3>Proposta de '+nameOf(s.turn)+'</h3>Receba '+bundleText(s.trade.give)+'<p>Entregue '+bundleText(s.trade.want)+'</p>'+btn('accept','Aceitar')+btn('reject','Recusar')
