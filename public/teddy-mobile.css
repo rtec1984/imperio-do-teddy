@@ -1,0 +1,54 @@
+/* Teddy - telas pequenas */
+@media (max-width: 1119px), (max-height: 540px) and (orientation: landscape) {
+ html { -webkit-text-size-adjust:100% }
+ body,main,#game,#home,section,aside,dialog,.row,.layout { min-width:0!important;box-sizing:border-box }
+ body main {width:100%!important;max-width:100%!important;margin:auto!important;padding:8px max(8px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important}
+ body .app-header {padding:6px 10px!important;min-height:44px!important;height:auto!important;gap:6px!important;flex-wrap:wrap}
+ .app-header img {max-height:32px!important;max-width:32px!important}
+ body:has(#game .board) #game {width:100%!important;height:auto!important;max-height:none!important;padding:0!important}
+ body:has(#game .board) #game header {display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:5px!important;font-size:13px!important;margin:0 0 8px!important;padding:0!important;height:auto!important}
+ body:has(#game .board) #game header h2,body:has(#game .board) #game header :is(#clock,#timer,#pause):empty {display:none!important}
+ body:has(#game .board) #game header button,body:has(#game .board) #game header a {min-height:38px!important;padding:8px!important;font-size:13px!important;line-height:1.15!important}
+ body:has(#game .board) #game header #soundbar {flex:1 1 100%!important;margin:0!important;padding:3px!important;gap:4px!important;flex-wrap:wrap!important}
+ body:has(#game .board) #game .layout.td-layout {display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;grid-template-areas:none!important;grid-auto-rows:auto!important;gap:10px!important;height:auto!important;max-height:none!important;width:100%!important;align-items:start!important}
+ body:has(#game .board) #game .td-layout>:is(.td-left,.td-right,#board) {grid-area:auto!important;min-width:0!important;min-height:0!important;max-height:none!important;height:auto!important;width:100%!important;margin:0 auto!important}
+ body:has(#game .board) #game .td-layout #board {order:0!important;max-width:min(100%,68svh,680px)!important;aspect-ratio:1!important;position:relative!important;gap:1px!important;border-width:2px!important;align-self:start!important}
+ body:has(#game .board) #game #board.map48 {grid-template:repeat(13,minmax(0,1fr))/repeat(13,minmax(0,1fr))!important}
+ body:has(#game .board) #game #board .tile {padding:0!important;min-width:0!important;min-height:0!important}
+ #board .tile b {font-size:clamp(6px,1.55vw,10px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body:has(#game .board) #game #board .center {min-width:0!important;min-height:0!important;gap:3px!important;padding:4px!important;container-type:size!important}
+ body:has(#game .board) #game #center>img {height:44%!important;max-height:44%!important;object-fit:contain!important}
+ body:has(#game .board) #game #center h2,body:has(#game .board) #game #center p {margin:2px!important;line-height:1.12!important;overflow-wrap:anywhere}
+ body:has(#game .board) #game #center h2 {font-size:clamp(14px,5cqw,27px)!important}
+ body:has(#game .board) #game #center :is(.move-card,p) {font-size:clamp(11px,3.6cqw,16px)!important;padding:2px 4px!important;max-width:100%!important}
+ body:has(#game .board) #game #center .td-dice-pair {max-height:16%!important;margin:2px!important}
+ body:has(#game .board) #game .td-layout .td-right {position:static!important;overflow:visible!important;order:1!important;display:flex!important;flex-direction:column!important;gap:8px!important}
+ body:has(#game .board) #game .td-layout .td-left {position:static!important;overflow:visible!important;order:2!important;display:flex!important;flex-direction:column!important;gap:8px!important}
+ body:has(#game .board) #game .td-layout :is(#controls,.td-assets-box,#assets,.td-feed,#players,.td-pane,.log) {min-height:0!important;height:auto!important;max-width:100%!important;flex:auto!important;overflow-wrap:anywhere}
+ body:has(#game .board) #game #controls {order:-1!important;padding:8px!important;margin:0!important}
+ body:has(#game .board) #game #controls button,dialog button,body:has(#game .board) #game .td-tabs button {min-height:44px!important;white-space:normal!important;touch-action:manipulation}
+ body:has(#game .board) #game #players {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;padding:5px!important;max-height:none!important}
+ body:has(#game .board) #game #players .player {display:grid!important;grid-template-columns:32px minmax(0,1fr)!important;padding:5px!important;gap:2px 5px!important;min-height:0!important;height:auto!important;font-size:12px!important;margin:0!important}
+ body:has(#game .board) #game #players .player .portrait {grid-row:1/3;padding:0!important}
+ body:has(#game .board) #game #players .player img {width:32px!important;height:43px!important;object-fit:contain}
+ body:has(#game .board) #game #players .player>b {grid-column:2;font-size:14px!important}
+ body:has(#game .board) #game #assets,body:has(#game .board) #game .log {max-height:32svh!important;overflow:auto!important}
+ body:has(#game .board) #game .td-asset-tabs {flex-wrap:wrap!important;height:auto!important;gap:4px!important}
+ body:has(#game .board) #game .td-asset-tabs button,body:has(#game .board) #game .estate {min-height:36px!important}
+ dialog[open] {width:min(94vw,680px)!important;max-height:90dvh!important;overflow:auto!important;overscroll-behavior:contain}
+ dialog img {max-width:100%!important;object-fit:contain}
+ input:not([type=range]),select,textarea {font-size:16px!important;max-width:100%!important}
+ #home .row,.banner .row {flex-wrap:wrap!important}
+ #home .dogs {grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ #home .dogs button {min-width:0!important;padding:2px!important;font-size:11px!important}
+ #home .dogs img {max-width:100%!important;object-fit:contain}
+}
+@media (min-width:680px) and (max-width:1119px), (min-width:600px) and (max-height:540px) and (orientation:landscape){
+ body:has(#game .board) #game .layout.td-layout {grid-template-columns:minmax(0,1.55fr) minmax(235px,1fr)!important}
+ body:has(#game .board) #game .td-layout #board {max-width:min(100%,88svh)!important;grid-area:1/1!important}
+ body:has(#game .board) #game .td-layout .td-right {grid-area:1/2!important}
+ body:has(#game .board) #game .td-layout .td-left {grid-area:2/1/3/3!important}
+ body:has(#game .board) #game #players {grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+
+@media(max-width:1119px){body .app-header:has(.brand){display:flex!important;flex-wrap:wrap!important;height:auto!important;justify-content:space-between!important}body .app-header .header-meta{flex-wrap:wrap!important;max-width:100%;margin-left:auto}#game #center .td-die{width:clamp(26px,11cqw,46px);height:clamp(26px,11cqw,46px)}} @media(min-width:680px) and (max-width:1119px),(min-width:600px) and (max-height:540px) and (orientation:landscape){body:has(#game .board) #game .layout.td-layout>aside.td-left:has(#players){grid-area:2/1/3/3!important}}
