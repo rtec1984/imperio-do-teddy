@@ -764,3 +764,5 @@ function animateTdDice(targets,dur=600){
  }
  window.__tdDiceRaf=requestAnimationFrame(step)
 }
+
+;(()=>{const nav=document.createElement("nav");nav.id="tdJump";nav.setAttribute("aria-label","Atalhos da partida");["Tabuleiro","Posses","Histórico","Mensagens"].forEach((label,i)=>{const btn=document.createElement("button");btn.type="button";btn.className="alt";btn.textContent=label;btn.onclick=()=>{const game=document.querySelector("#game");if(i>=2)game.querySelectorAll("#leftTabs button")[i-2]?.click();const target=game.querySelector(["#board",".td-assets-box",".td-feed",".td-feed"][i]);if(target){target.scrollIntoView({block:i===0?"start":"center"});nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)))}};nav.append(btn)});document.body.append(nav)})();
