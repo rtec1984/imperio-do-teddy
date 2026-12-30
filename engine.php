@@ -105,6 +105,23 @@ $s=['turn'=>$s['turn'],'board'=>$s['board'],'p'=>$s['p'],'own'=>array_map(fn($v)
  }
  return $plan;
 }
+function fundOffer(&$s,$id,$k){
+ check($s['phase']==='offer'&&$id===$s['turn']&&!isset($s['trade']),'Oferta indisponível.');
+ $q=&$s['p'][$id];$x=$q['x'];
+ check(!isset($s['own'][$x])&&$q['cash']<$s['board'][$x]['cost'][0],'Oferta alterada.');
+ check(is_int($k),'Item inválido.');
+ if($k<0){
+  $cards=[-1=>['free','saida_livre_da_casinha','Saída Livre'],-2=>['buy','compra_livre','Compra Livre'],-3=>['block','compra_livre_anulada','Anular Compra']];
+  check(isset($cards[$k]));[$key,$deck,$label]=$cards[$k];check(($q[$key]??0)>0);
+  $value=intdiv(SPECIAL_PRICES[$key],2);$q[$key]--; $s['deck'][]=$deck;
+ }else{
+  check(($s['own'][$k][0]??-1)===$id,'Propriedade indisponível.');
+  $houses=$s['own'][$k][1];$item=$s['board'][$k];$label=str_replace('_',' ',$item['name']);
+  $value=intdiv($item['cost'][$houses?2:0],2);check($value>0);
+  if($houses){$label='uma casa em '.$label;$s['own'][$k][1]--;}else unset($s['own'][$k]);
+ }
+ $q['cash']+=$value;transferStat($s,-1,$id,$value);note($s,$q['n']." vendeu $label ao banco por $$value.");
+}
 function applyMove(&$s,$id,$in){
  $a=$in['a'];$p=&$s['p'];$t=&$s['turn'];$phase=&$s['phase'];$o=&$s['own'];$k=$in['k']??-1;$b=$s['board'][$k]??null;$c=$b['cost']??[];$r=$s['rules'];
  if($a==='start'){check($phase==='lobby'&&$id===0&&count($p)>1);
@@ -215,6 +232,7 @@ function applyMove(&$s,$id,$in){
  if($a==='roll'&&$phase==='roll'){
  $sum=roll($s);$s['extra']=$s['dice'][0]===$s['dice'][1];
  if($s['extra']&&++$s['double']===3){jail($s);return;}land($s,$sum);return;}
+ if($a==='fundOffer'){fundOffer($s,$id,$k);return;}
  if($a==='buy'&&$phase==='offer'){
  $x=$q['x'];$price=$s['board'][$x]['cost'][0];check($cash>=$price,'Saldo insuficiente.');$cash-=$price;transferStat($s,$t,-1,$price);$o[$x]=[$t,0];$phase='end';note($s,"$n comprou por $$price.");return;}
  if($a==='pass'&&$phase==='offer'){$s['auction']=['price'=>ceil10($s['board'][$q['x']]['cost'][0]/2)-1,'who'=>-1];$phase='auction';$s['until']=time()+25;return;}

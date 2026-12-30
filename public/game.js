@@ -108,7 +108,7 @@ function controls(){
  }
  if(s.trade?.to===s.me)return '<h3>Proposta de '+nameOf(s.turn)+'</h3>Receba '+bundleText(s.trade.give)+'<p>Entregue '+bundleText(s.trade.want)+'</p>'+btn('accept','Aceitar')+btn('reject','Recusar')
  if(!my)return 'Aguardando '+nameOf(s.turn)+'…'
- let ui={roll:btn('roll','Lançar dados'),end:btn('end',s.extra?'Jogar novamente':'Encerrar turno'),offer:btn('buy','Comprar · '+money(s.board[q.x].cost[0]||0))+btn('pass','Abrir leilão')+`<button class=alt onclick="play('skip')">Não fazer nada</button>`,debt:'Dívida de '+money(-q.cash)+'. '+(s.bankPlan?.length?'<button onclick="bankDebtPreview()">Venda automática ao banco</button>':'Seus bens não cobrem toda a dívida. ')+ 'Você também pode vender manualmente ou negociar.'+'<button onclick="if(confirm(\'Declarar falência?\'))play(\'bankrupt\')">Declarar falência</button>',jail:'<h3>Saída da Casinha</h3>Tentativa '+q.jail+' de 3'+btn('pay','Pagar $ 100 × soma dos dados')+(q.free?btn('free','Usar saída livre'):'<button disabled>Sem carta de saída</button>')+btn('try','Tentar uma dupla')}[ph]
+ let ui={roll:btn('roll','Lançar dados'),end:btn('end',s.extra?'Jogar novamente':'Encerrar turno'),offer:purchaseButton(q)+btn('pass','Abrir leilão')+`<button class=alt onclick="play('skip')">Não fazer nada</button>`,debt:'Dívida de '+money(-q.cash)+'. '+(s.bankPlan?.length?'<button onclick="bankDebtPreview()">Venda automática ao banco</button>':'Seus bens não cobrem toda a dívida. ')+ 'Você também pode vender manualmente ou negociar.'+'<button onclick="if(confirm(\'Declarar falência?\'))play(\'bankrupt\')">Declarar falência</button>',jail:'<h3>Saída da Casinha</h3>Tentativa '+q.jail+' de 3'+btn('pay','Pagar $ 100 × soma dos dados')+(q.free?btn('free','Usar saída livre'):'<button disabled>Sem carta de saída</button>')+btn('try','Tentar uma dupla')}[ph]
  return ui+(s.trade?btn('reject','Cancelar proposta'):'<button class=alt onclick="trade()">Negociar</button>')
 }
 function render(){
@@ -811,4 +811,30 @@ function showAssets(a){
  const html=rows.map(([label,value])=>'<div>'+label+'<strong>$ '+Number(value).toLocaleString('pt-BR')+'</strong></div>').join('');
  if(box.innerHTML!==html)box.innerHTML=html;
  box.firstElementChild.lastElementChild.style.color=a.cash<0?'#ff9c90':'';
+}
+
+function purchaseButton(q){
+ const price=s.board[q.x].cost?.[0]||0,missing=price-q.cash;
+ if(missing<=0)return btn('buy','Comprar · '+money(price));
+ return '<button disabled style="opacity:.52;cursor:not-allowed">Comprar · '+money(price)+'</button><button onclick="completeBalance()">Completar saldo · faltam '+money(missing)+'</button>';
+}
+function completeBalance(){
+ const q=s.p[s.me],price=s.board[q.x].cost[0],v=s.v;
+ const dlg=document.createElement('dialog');dlg.style.cssText='width:min(92vw,420px);max-height:80dvh;overflow:auto;background:#07352d;color:#fff2cd;border:1px solid #c8a459;border-radius:16px;padding:16px;box-sizing:border-box';
+ dlg.innerHTML='<h3>Completar saldo</h3><p>Saldo '+money(q.cash)+' · Faltam '+money(price-q.cash)+'</p><p>O banco paga metade do valor. Escolha um item para vender.</p>';
+ const add=(k,label,value)=>{
+  let el=document.createElement('button');el.className='alt';el.style.cssText='width:100%;margin:4px 0;white-space:normal';el.textContent=label+' · +'+money(value);
+  el.onclick=()=>{
+   if(s.v!==v){dlg.close();alert('A partida mudou. Confira a oferta novamente.');return}
+   if(!confirm('Vender '+label+' por '+money(value)+'? Novo saldo '+money(q.cash+value)+'. A compra será feita separadamente.'))return;
+   dlg.close();play('fundOffer',{k});
+  };dlg.append(el);
+ };
+ for(const [k,key,label,value] of [[-1,'free','Saída Livre',100],[-2,'buy','Compra Livre',300],[-3,'block','Anular Compra',200]])if(q[key]>0)add(k,label,value);
+ for(const [k,item] of Object.entries(s.own))if(item?.[0]===s.me){
+  const b=s.board[k],house=item[1]>0;
+  add(Number(k),(house?'1 casa em ':'')+b.name.replaceAll('_',' '),Math.floor(b.cost[house?2:0]/2));
+ }
+ if(!dlg.querySelector('button'))dlg.insertAdjacentHTML('beforeend','<p>Você não tem bens para vender.</p>');
+ const close=document.createElement('button');close.textContent='Voltar';close.style.cssText='width:100%;margin-top:12px';close.onclick=()=>dlg.close();dlg.append(close);dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal();
 }
