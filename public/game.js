@@ -102,12 +102,12 @@ function render(){
 
  if(s.phase==='lobby'){
  $('game').innerHTML=`<section class=banner><img src="jogo/00_Emblema_Central_Teddy.jpg"><h2>Sala ${s.code}</h2><p>${durationText(s)} · ${s.rules.seconds}s · ${money(s.rules.cash)} por jogador</p>${players()}${botUI()}<div class=row><button onclick="link()">Copiar convite</button>${s.me===0&&s.p.length>1?btn('start','Iniciar partida'):'Aguardando jogadores'}</div><a href="./">Início</a></section>`;return}
- if(!$('board'))$('game').innerHTML=`<header><h2>Império do Teddy</h2><span id=round></span><b id=timer></b><span id=clock></span><button class=alt onclick="link()">${s.code} · Copiar</button><span id=pause></span><a href="./">Início</a></header><div class=layout><div class=board id=board></div><section><div class=controls id=controls></div><div id=players></div><details open><summary>Meus bens e cartas</summary><div id=assets></div></details><small>Toque em uma casa do tabuleiro para ver a carta e as ações.</small></section><section><h3>Histórico</h3><div class=log id=log></div></section><section><h3>Conversa</h3><div id=chatlog class=log></div><form class=chat onsubmit="event.preventDefault();play('chat',{text:$('text').value});$('text').value=''"><input id=text maxlength=150 required placeholder="Mensagem"><button>Enviar</button></form></section></div>`
+ if(!$('board'))$('game').innerHTML=`<header><h2>Império do Teddy</h2><span id=round></span><b id=timer></b><span id=clock></span><button class=alt onclick="link()">${s.code} · Copiar</button><span id=pause></span><a href="./">Início</a></header><div class="layout td-layout"><aside class="td-left"><div class="td-players" id=players></div><div class="td-feed"><div class="td-tabs" id="leftTabs"><button type="button" data-tab="hist" onclick="setLeftTab('hist')">Histórico</button><button type="button" data-tab="chat" onclick="setLeftTab('chat')">Conversa</button></div><div class="td-pane" id="paneHist"><div class=log id=log></div></div><div class="td-pane" id="paneChat" hidden><div id=chatlog class=log></div><form class=chat onsubmit="event.preventDefault();play('chat',{text:$('text').value});$('text').value=''"><input id=text maxlength=150 required placeholder="Mensagem"><button>Enviar</button></form></div></div></aside><div class=board id=board></div><aside class="td-right"><div class=controls id=controls></div><div class="td-assets-box"><h3>Meus bens e cartas</h3><div id="assetTabs" class="td-asset-tabs"></div><div id="assets" class="td-assets-body"></div><small class="td-hint">Toque em uma propriedade para ver a carta e as ações.</small></div></aside></div>`
  $('round').textContent='Rodada '+s.round+(s.limit?' / '+s.limit:'')
  const pvp=s.p.filter(x=>!x.bot&&!x.left).length>=2,pUsed=s.pauseCount||0,pLeft=Math.max(0,300-(s.pauseSeconds||0)-(s.paused&&s.stopped?Math.floor((s.now||Date.now()/1000)-s.stopped):0)),pm=String(Math.floor(pLeft/60)).padStart(2,'0')+':'+String(pLeft%60).padStart(2,'0')
  $('pause').innerHTML=s.me===(s.host??0)&&s.phase!=='over'?(pvp?(s.paused?btn('pause','Retomar ('+pm+')'):(pUsed<3&&pLeft>0?btn('pause','Pausar ('+(3-pUsed)+'x · '+pm+')'):'<small style="color:#d8c8a0">Sem pausas</small>')):btn('pause',s.paused?'Retomar':'Salvar e pausar')):''
  updateTimer();$('players').innerHTML=players();$('controls').innerHTML=controls();$('log').innerHTML=s.log.map(l=>'<div>'+esc(l)+'</div>').join('')
- let q=s.p[s.me];$('assets').innerHTML=`<small>Saída ${q.free} · Compra livre ${q.buy} · Bloqueio ${q.block}</small><br>`+estates(s.me)
+ applyLeftTab();renderMyAssets(s.me)
  draw()
 }
 const modal=document.createElement('dialog');document.body.append(modal)
@@ -356,10 +356,12 @@ function playlistUI(n){
  $('ytStatus').textContent=id?'Playlist compartilhada. Carregue o player e pressione ▶ para ouvir neste dispositivo. Cada jogador controla sua reprodução.':'Nenhuma playlist compartilhada.'
  $('ytLink').value=id?'https://www.youtube.com/playlist?list='+id:''
  $('ytOpen').href=$('ytLink').value
- if(id){$('ytPanel').hidden=false;$('ytBox').hidden=false;$('ytLoad').hidden=true;if(window.__mountTeddyYT)window.__mountTeddyYT(id)}else if(host&&n.phase==='lobby')$('ytPanel').hidden=false
+ $('ytPanel').hidden=true;if(id){$('ytBox').hidden=false;$('ytLoad').hidden=true;if(window.__mountTeddyYT)window.__mountTeddyYT(id)}
  else if(!host)$('ytPanel').hidden=true
 }
-$('ytToggle').onclick=()=>$('ytPanel').hidden=!$('ytPanel').hidden
+$('ytToggle').onclick=e=>{e.stopPropagation();const p=$('ytPanel');p.hidden=!p.hidden}
+document.addEventListener('click',e=>{const p=$('ytPanel'),t=$('ytToggle');if(p&&!p.hidden&&!p.contains(e.target)&&(!t||!t.contains(e.target)))p.hidden=true})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('ytPanel');if(p&&!p.hidden)p.hidden=true}})
 $('ytForm').onsubmit=e=>{e.preventDefault();const id=listId($('ytLink').value);if(!id)return warn('Cole um link do YouTube com list=.');shownList=id;$('ytOpen').href='https://www.youtube.com/playlist?list='+id;$('ytBox').hidden=false;$('ytLoad').hidden=true;if(window.__mountTeddyYT)window.__mountTeddyYT(id);play('playlist',{playlist:id})}
 $('ytRemove').onclick=()=>play('playlist',{playlist:''})
 $('ytLoad').onclick=()=>{
@@ -644,3 +646,58 @@ window.addEventListener('resize',updateDockUI);
 
   setInterval(updateTitle, 1000);
 })();
+
+window.__leftTab=window.__leftTab||'hist'
+window.__assetTab=window.__assetTab||'all'
+function applyLeftTab(){
+ const t=window.__leftTab||'hist'
+ const ph=$('paneHist'),pc=$('paneChat')
+ if(ph)ph.hidden=t!=='hist'
+ if(pc)pc.hidden=t!=='chat'
+ document.querySelectorAll('#leftTabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t))
+}
+function setLeftTab(t){window.__leftTab=t;applyLeftTab()}
+function setAssetTab(t){window.__assetTab=t;if(s)renderMyAssets(s.me)}
+function renderMyAssets(i){
+ const box=$('assets'),tabs=$('assetTabs'),q=s.p[i]
+ if(!box||!tabs||!q)return
+ const cardCount=(q.free||0)+(q.buy||0)+(q.block||0)
+ const groups=[]
+ for(const group of Object.keys(setPalette)){
+  const all=s.board.map((b,k)=>b.group===group&&b.cost.length?k:-1).filter(k=>k>=0)
+  const mine=all.filter(k=>s.own[k]?.[0]===i)
+  if(mine.length)groups.push({group,mine,total:all.length,done:group!=='-'&&mine.length===all.length})
+ }
+ const valid=new Set(['all','cards',...groups.map(g=>g.group)])
+ if(!valid.has(window.__assetTab))window.__assetTab='all'
+ const cur=window.__assetTab
+ const totalProps=groups.reduce((a,g)=>a+g.mine.length,0)
+ let th=`<button type="button" class="${cur==='all'?'active':''}" onclick="setAssetTab('all')">Tudo (${totalProps+cardCount})</button>`
+ th+=`<button type="button" class="${cur==='cards'?'active':''}" onclick="setAssetTab('cards')">Cartas (${cardCount})</button>`
+ for(const g of groups){
+  const label=g.group==='-'?'Transportes':title(g.group)
+  const [bg]=setPalette[g.group]||setPalette['-']
+  th+=`<button type="button" class="${cur===g.group?'active':''}" onclick="setAssetTab('${g.group}')"><span class="td-dot" style="background:${bg}"></span>${label} ${g.mine.length}/${g.total}${g.done?' ✓':''}</button>`
+ }
+ tabs.innerHTML=th
+ const cardItems=[
+  ['Saída livre',q.free||0,'#2d5a4c','#fff'],
+  ['Compra livre',q.buy||0,'#1f4e79','#fff'],
+  ['Anular compra',q.block||0,'#7a2e2e','#fff']
+ ].map(([lbl,n,bg,fg])=>`<span class="estate td-card-pill" style="--bg:${bg};--fg:${fg};opacity:${n?1:.45}">${lbl}: <b>${n}</b></span>`).join('')
+ const cardsBlock=`<div class="setRow">${cardItems}</div>`
+ let body=''
+ if(cur==='all'){
+  body=cardsBlock+estates(i)
+  if(!groups.length)body+='<small class="td-empty">Você ainda não possui propriedades.</small>'
+ }else if(cur==='cards'){
+  body=cardsBlock
+ }else{
+  const g=groups.find(x=>x.group===cur)
+  if(g){
+   const meta=(g.group==='-'?'Transportes':title(g.group))+' '+g.mine.length+'/'+g.total+(g.done?' ✓':'')
+   body='<div class="setRow">'+g.mine.map(k=>estateTag(k,'button')).join('')+'<small class="'+(g.done?'done':'')+'">'+meta+'</small></div>'
+  }
+ }
+ box.innerHTML=body
+}

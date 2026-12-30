@@ -57,9 +57,9 @@ function land(&$s,$step){
  if(str_starts_with($z,'jogue')){$step=roll($s)*(str_ends_with($z,'volte')?-1:1);continue;}
  if($z==='receba'||($z==='receba_ou_pague'&&!($sum%2))){$q['cash']+=200;transferStat($s,-1,$i,200);}
  if($z==='pague'||($z==='receba_ou_pague'&&$sum%2))debt($s,200);
- if($z==='compra_livre')$q['buy']++;
- if($z==='compra_livre_anulada')$q['block']++;
- if($z==='saida_livre_da_casinha')$q['free']++;
+ if($z==='compra_livre'){if(array_sum(array_column($s['p'],'buy'))<2)$q['buy']++;else{$q['cash']+=200;transferStat($s,-1,$i,200);note($s,'Limite de 2 Compras Livres atingido • Receba +$200');}}
+ if($z==='compra_livre_anulada'){if(array_sum(array_column($s['p'],'block'))<2)$q['block']++;else{$q['cash']+=200;transferStat($s,-1,$i,200);note($s,'Limite de 2 Anular Compra atingido • Receba +$200');}}
+ if($z==='saida_livre_da_casinha'){if(array_sum(array_column($s['p'],'free'))<2)$q['free']++;else{$q['cash']+=200;transferStat($s,-1,$i,200);note($s,'Limite de 2 Saídas Livres atingido • Receba +$200');}}
  }elseif($z==='receba'){$q['cash']+=200;transferStat($s,-1,$i,200);note($s,'Receba +$200');}elseif($z==='pague'){debt($s,200);note($s,'Pague $200');}elseif($z==='va_para_casinha')jail($s);
  elseif($z==='passeio'){$q['cash']+=$sum*$s['rules']['walk'];transferStat($s,-1,$i,$sum*$s['rules']['walk']);}
  elseif(isset($s['own'][$x])){
@@ -76,7 +76,7 @@ function swapAssets(&$s,$i,$j,$bundle){
  $s['p'][$i]['cash']-=$value;$s['p'][$j]['cash']+=$value;transferStat($s,$i,$j,$value);
  foreach($bundle['items']??[] as $item){
  if(in_array($item,['free','buy','block'],true)){check($s['p'][$i][$item]>0);$s['p'][$i][$item]--;$s['p'][$j][$item]++;}
- else{check(is_int($item)&&($s['own'][$item][0]??-1)===$i);$s['own'][$item][0]=$j;}
+ else{check(is_int($item)&&($s['own'][$item][0]??-1)===$i&&($s['own'][$item][1]??0)===0);$s['own'][$item][0]=$j;}
  }}
 function applyMove(&$s,$id,$in){
  $a=$in['a'];$p=&$s['p'];$t=&$s['turn'];$phase=&$s['phase'];$o=&$s['own'];$k=$in['k']??-1;$b=$s['board'][$k]??null;$c=$b['cost']??[];$r=$s['rules'];
@@ -142,16 +142,16 @@ function applyMove(&$s,$id,$in){
 }
  if($a==='trade'){
  $j=$in['to'];check(is_int($j)&&isset($p[$j])&&$t!==$j&&!$p[$j]['out']);
- $test=$s;unset($test);$h=['to'=>$j,'give'=>$in['give'],'want'=>$in['want']];
+ $h=['to'=>$j,'give'=>$in['give'],'want'=>$in['want']];
  foreach(['give'=>$t,'want'=>$j] as $side=>$owner){
  $bundle=$h[$side];check(is_array($bundle['items'])&&is_int($bundle['cash'])&&$bundle['cash']>=0&&$bundle['cash']<=max(0,$p[$owner]['cash']));
  $avail=$p[$owner];$seen=[];
- foreach($bundle['items'] as $item){if(in_array($item,['free','buy','block'],true))check(--$avail[$item]>=0);else{check(is_int($item)&&!isset($seen[$item])&&($o[$item][0]??-1)===$owner);$seen[$item]=1;}}
+ foreach($bundle['items'] as $item){if(in_array($item,['free','buy','block'],true))check(--$avail[$item]>=0);else{check(is_int($item)&&!isset($seen[$item])&&($o[$item][0]??-1)===$owner&&($o[$item][1]??0)===0);$seen[$item]=1;}}
  }
  $s['trade']=$h;return;}
  $s['trade']=null;
  if($phase==='jail'&&in_array($a,['pay','free','try'])){
- if($a==='free'){check($q['free']>0);$q['free']--;$q['jail']=0;$phase='roll';note($s,"$n usou a saída livre.");return;}
+ if($a==='free'){check($q['free']>0);$q['free']--;array_unshift($s['deck'],'saida_livre_da_casinha');$q['jail']=0;$phase='roll';note($s,"$n usou a saída livre (devolvida ao baralho).");return;}
  $sum=roll($s);
  if($a==='pay'){$price=$sum*100;$q['jail']=0;$phase='roll';note($s,"Saída • $sum × $100 = $$price");debt($s,$price);return;}
  if($s['dice'][0]===$s['dice'][1]){$q['jail']=0;note($s,'Dupla! Saída livre.');land($s,$sum);return;}
