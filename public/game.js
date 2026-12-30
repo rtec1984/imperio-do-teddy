@@ -74,6 +74,14 @@ function draw(){
  if(rolling&&s.dice.length)animateTdDice(s.dice,600)
  applyBoardZoom()
 }
+function bankDebtPreview(){
+ const plan=s.bankPlan;
+ if(!plan?.length)return;
+ const total=plan.reduce((sum,item)=>sum+item[2],0);
+ const items=plan.map(([k,a,v])=>(a==='sell'?'Casa em ':'Propriedade: ')+title(s.board[k].name)+' · '+money(v));
+ const cash=s.p[s.me].cash;
+ if(confirm(['Vender ao banco para quitar '+money(-cash)+'?',...items,'Total recebido: '+money(total),'Saldo final: '+money(cash+total)].join('\n')))play('bankDebt',{plan});
+}
 function controls(){
  let q=s.p[s.me],cur=s.p[s.turn],my=s.turn===s.me,ph=s.phase
  if(s.paused)return s.p.filter(x=>!x.bot&&!x.left).length>=2?'Partida pausada (tempo restante de pausa será descontado).':'Partida salva e pausada.'
@@ -100,7 +108,7 @@ function controls(){
  }
  if(s.trade?.to===s.me)return '<h3>Proposta de '+nameOf(s.turn)+'</h3>Receba '+bundleText(s.trade.give)+'<p>Entregue '+bundleText(s.trade.want)+'</p>'+btn('accept','Aceitar')+btn('reject','Recusar')
  if(!my)return 'Aguardando '+nameOf(s.turn)+'…'
- let ui={roll:btn('roll','Lançar dados'),end:btn('end',s.extra?'Jogar novamente':'Encerrar turno'),offer:btn('buy','Comprar · '+money(s.board[q.x].cost[0]||0))+btn('pass','Abrir leilão')+`<button class=alt onclick="play('skip')">Não fazer nada</button>`,debt:'Venda casas ou negocie para cobrir a dívida.'+'<button onclick="if(confirm(\'Declarar falência?\'))play(\'bankrupt\')">Declarar falência</button>',jail:'<h3>Saída da Casinha</h3>Tentativa '+q.jail+' de 3'+btn('pay','Pagar $ 100 × soma dos dados')+(q.free?btn('free','Usar saída livre'):'<button disabled>Sem carta de saída</button>')+btn('try','Tentar uma dupla')}[ph]
+ let ui={roll:btn('roll','Lançar dados'),end:btn('end',s.extra?'Jogar novamente':'Encerrar turno'),offer:btn('buy','Comprar · '+money(s.board[q.x].cost[0]||0))+btn('pass','Abrir leilão')+`<button class=alt onclick="play('skip')">Não fazer nada</button>`,debt:'Dívida de '+money(-q.cash)+'. '+(s.bankPlan?.length?'<button onclick="bankDebtPreview()">Venda automática ao banco</button>':'Seus bens não cobrem toda a dívida. ')+ 'Você também pode vender manualmente ou negociar.'+'<button onclick="if(confirm(\'Declarar falência?\'))play(\'bankrupt\')">Declarar falência</button>',jail:'<h3>Saída da Casinha</h3>Tentativa '+q.jail+' de 3'+btn('pay','Pagar $ 100 × soma dos dados')+(q.free?btn('free','Usar saída livre'):'<button disabled>Sem carta de saída</button>')+btn('try','Tentar uma dupla')}[ph]
  return ui+(s.trade?btn('reject','Cancelar proposta'):'<button class=alt onclick="trade()">Negociar</button>')
 }
 function render(){

@@ -149,6 +149,7 @@ if($id===false){
 }
 if($dirty){$s['v']++;saveFile($path,$s);}
 foreach($s['p'] as $i=>$u){unset($s['p'][$i]['hash']);if($i!==$id){$s['p'][$i]['buy']=0;$s['p'][$i]['block']=0;}}unset($s['deck']);
+if(($s['phase']??'')==='debt' && $s['turn']===$id)$s['bankPlan']=bankPlan($s);
 $s['elapsed']=elapsedGame($s);send($s+['me'=>$id,'now'=>time()]);
 }catch(Throwable $e){send(['error'=>get_class($e)===Exception::class?$e->getMessage():'Pedido inválido.']);}
 

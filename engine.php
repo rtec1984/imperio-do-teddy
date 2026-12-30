@@ -78,6 +78,24 @@ function swapAssets(&$s,$i,$j,$bundle){
  if(in_array($item,['free','buy','block'],true)){check($s['p'][$i][$item]>0);$s['p'][$i][$item]--;$s['p'][$j][$item]++;}
  else{check(is_int($item)&&($s['own'][$item][0]??-1)===$i&&($s['own'][$item][1]??0)===0);$s['own'][$item][0]=$j;}
  }}
+function bankPlan($s){
+$s=['turn'=>$s['turn'],'board'=>$s['board'],'p'=>$s['p'],'own'=>array_map(fn($v)=>[$v[0],$v[1]],$s['own'])];
+ $t=$s['turn'];$need=-$s['p'][$t]['cash'];$plan=[];
+ while($need>0){
+  $best=null;
+  foreach($s['own'] as $k=>[$owner,$houses]){
+   if($owner!==$t)continue;
+   $c=$s['board'][$k]['cost'];$value=floor10($c[$houses?2:0]/2);
+   if($value<=0)continue;
+   $rank=[$houses?0:(groupOwned($s,$t,$k)?2:1),$value<$need?1:0,abs($value-$need),$k];
+   if($best===null||$rank<$best){$best=$rank;$item=[$k,$houses?'sell':'sellProp',$value];}
+  }
+  if($best===null)return [];
+  [$k,$action,$amount]=$item;$plan[]=$item;$need-=$amount;
+  if($action==='sell')$s['own'][$k][1]--;else unset($s['own'][$k]);
+ }
+ return $plan;
+}
 function applyMove(&$s,$id,$in){
  $a=$in['a'];$p=&$s['p'];$t=&$s['turn'];$phase=&$s['phase'];$o=&$s['own'];$k=$in['k']??-1;$b=$s['board'][$k]??null;$c=$b['cost']??[];$r=$s['rules'];
  if($a==='start'){check($phase==='lobby'&&$id===0&&count($p)>1);
@@ -193,6 +211,16 @@ function applyMove(&$s,$id,$in){
  if($a==='pass'&&$phase==='offer'){$s['auction']=['price'=>ceil10($s['board'][$q['x']]['cost'][0]/2)-1,'who'=>-1];$phase='auction';$s['until']=time()+25;return;}
  if($a==='skip'&&$phase==='offer'){$phase='end';note($s,"$n optou por não comprar ".str_replace('_',' ',$s['board'][$q['x']]['name']).'.');return;}
  if($a==='end'&&$phase==='end'){advance($s);return;}
+ if($a==='bankDebt'){
+  check($phase==='debt' && $cash<0);
+  $plan=bankPlan($s);
+  check($plan && $plan===($in['plan']??null),'A prévia mudou. Confira a venda novamente.');
+  foreach($plan as [$key,$action,$amount]){
+   applyMove($s,$id,['a'=>$action,'k'=>$key]);
+   note($s,($action==='sell'?'Casa vendida em ':'Propriedade vendida: ').str_replace('_',' ',$s['board'][$key]['name']).' · $'.$amount);
+  }
+  check($q['cash']>=0);return;
+ }
  if($a==='bankrupt'&&$phase==='debt'){
  $j=$s['credit'];foreach($o as $l=>$v)if($v[0]===$t){if($j>=0)$o[$l][0]=$j;else unset($o[$l]);}
  foreach(['free','buy','block'] as $key){if($j>=0)$p[$j][$key]+=$q[$key];$q[$key]=0;}
