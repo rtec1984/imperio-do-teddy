@@ -344,11 +344,11 @@ function playlistUI(n){
  $('ytStatus').textContent=id?'Playlist compartilhada. Carregue o player e pressione ▶ para ouvir neste dispositivo. Cada jogador controla sua reprodução.':'Nenhuma playlist compartilhada.'
  $('ytLink').value=id?'https://www.youtube.com/playlist?list='+id:''
  $('ytOpen').href=$('ytLink').value
- if(id||host&&n.phase==='lobby')$('ytPanel').hidden=false
+ if(id){$('ytPanel').hidden=false;$('ytBox').hidden=false;$('ytLoad').hidden=true;if(window.__mountTeddyYT)window.__mountTeddyYT(id)}else if(host&&n.phase==='lobby')$('ytPanel').hidden=false
  else if(!host)$('ytPanel').hidden=true
 }
 $('ytToggle').onclick=()=>$('ytPanel').hidden=!$('ytPanel').hidden
-$('ytForm').onsubmit=e=>{e.preventDefault();const id=listId($('ytLink').value);if(!id)return warn('Cole um link do YouTube com list=.');play('playlist',{playlist:id})}
+$('ytForm').onsubmit=e=>{e.preventDefault();const id=listId($('ytLink').value);if(!id)return warn('Cole um link do YouTube com list=.');shownList=id;$('ytOpen').href='https://www.youtube.com/playlist?list='+id;$('ytBox').hidden=false;$('ytLoad').hidden=true;if(window.__mountTeddyYT)window.__mountTeddyYT(id);play('playlist',{playlist:id})}
 $('ytRemove').onclick=()=>play('playlist',{playlist:''})
 $('ytLoad').onclick=()=>{
  if(!shownList)return
