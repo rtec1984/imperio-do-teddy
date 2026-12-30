@@ -552,10 +552,10 @@ window.addEventListener('resize',updateDockUI);
     }
 
     document.getElementById('ytPrev').onclick = () => {
-      if (ytPlayer && ytReady) ytPlayer.previousVideo();
+      if (ytPlayer && typeof ytPlayer.previousVideo === 'function') ytPlayer.previousVideo();
     };
     document.getElementById('ytNext').onclick = () => {
-      if (ytPlayer && ytReady) ytPlayer.nextVideo();
+      if (ytPlayer && typeof ytPlayer.nextVideo === 'function') ytPlayer.nextVideo();
     };
     document.getElementById('ytPlayPause').onclick = () => {
       if (!ytPlayer || !ytReady) return;
@@ -674,10 +674,11 @@ setTimeout(() => {
       box.prepend(title);
     }
 
-    document.getElementById('ytPrev').onclick = () => { if (ytPlayer && ytReady) ytPlayer.previousVideo(); };
-    document.getElementById('ytNext').onclick = () => { if (ytPlayer && ytReady) ytPlayer.nextVideo(); };
+    document.getElementById('ytPrev').onclick = () => { if (ytPlayer && typeof ytPlayer.previousVideo === 'function') ytPlayer.previousVideo(); };
+    document.getElementById('ytNext').onclick = () => { if (ytPlayer && typeof ytPlayer.nextVideo === 'function') ytPlayer.nextVideo(); };
     document.getElementById('ytPlayPause').onclick = () => {
       if (!ytPlayer || !ytReady) return;
+      if (typeof ytPlayer.getPlayerState !== 'function') return;
       if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo();
       else ytPlayer.playVideo();
     };
@@ -748,6 +749,9 @@ setTimeout(() => {
             150: 'Incorporação bloqueada'
           };
           if (el) el.textContent = '⚠ ' + (codes[e.data] || ('Erro YouTube #' + e.data));
+          if ((e.data === 101 || e.data === 150) && ytPlayer && typeof ytPlayer.nextVideo === 'function') {
+            setTimeout(() => { try { ytPlayer.nextVideo(); } catch (err) {} }, 1200);
+          }
         }
       }
     });
