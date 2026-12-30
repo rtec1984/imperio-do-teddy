@@ -112,6 +112,14 @@ function applyMove(&$s,$id,$in){
   note($s,$p[$u['who']]['n'].' venceu o leilão de '.str_replace('_',' ',$s['board'][$ak]['name']).' por $'.$u['price'].'.');
  }elseif($seller>=0){note($s,'Ninguém deu lance; '.str_replace('_',' ',$s['board'][$ak]['name']).' continua com '.$p[$seller]['n'].'.');}
  else note($s,'Leilão encerrado sem lances.');
+ $prev=$u['prevPhase']??null;
+ unset($s['auction']);
+ if($seller>=0&&in_array($prev,['offer','debt','end'],true)){
+  $phase=$prev;
+  $s['until']=time()+$s['rules']['seconds'];
+  if($prev==='debt')recover($s,$before);
+  return;
+ }
  advance($s);return;
  }
  if(in_array($a,['accept','reject'])){
@@ -171,7 +179,7 @@ function applyMove(&$s,$id,$in){
 }
 if($a==='auctionProp'){
  check($o[$k][0]===$t&&!$o[$k][1],'Venda as casas antes de leiloar a propriedade.');
- $s['auction']=['price'=>(int)ceil($c[0]/2)-1,'who'=>-1,'k'=>$k,'seller'=>$t];
+ $s['auction']=['price'=>(int)ceil($c[0]/2)-1,'who'=>-1,'k'=>$k,'seller'=>$t,'prevPhase'=>$phase];
  $phase='auction';$s['until']=time()+25;
  note($s,"$n colocou ".str_replace('_',' ',$b['name'])." em leilão!");
  return;
@@ -273,7 +281,7 @@ function decideBot($s,$i){
  $floor=[0,600,320,200][$l];
  if($ph==='auction'){
  $u=$s['auction'];if($u['who']===$i)return null;
- $k=$s['p'][$t]['x'];$base=$s['board'][$k]['cost'][0];
+ $k=$u['k']??$s['p'][$t]['x'];$base=$s['board'][$k]['cost'][0];
  $cap=min($money-$floor,[0,(int)($base*.65),$base,worth($s,$i,$k)][$l]);
  $value=nextOffer($u);
  return $value<=$cap?['a'=>'bid','value'=>$value]:null;
