@@ -352,11 +352,9 @@ $('ytForm').onsubmit=e=>{e.preventDefault();const id=listId($('ytLink').value);i
 $('ytRemove').onclick=()=>play('playlist',{playlist:''})
 $('ytLoad').onclick=()=>{
  if(!shownList)return
- 
- $('ytStatus').textContent='Pressione ▶ no YouTube para ouvir enquanto joga.';const frame=document.createElement('iframe')
- frame.title='Playlist do YouTube';frame.allowFullscreen=true;frame.allow='encrypted-media; picture-in-picture';frame.referrerPolicy='strict-origin-when-cross-origin'
- frame.src='https://www.youtube.com/embed/videoseries?list='+encodeURIComponent(shownList)+'&playsinline=1'
- $('ytFrame').replaceChildren(frame);$('ytBox').hidden=false;$('ytLoad').hidden=true
+ $('ytBox').hidden=false
+ $('ytLoad').hidden=true
+ if(window.__mountTeddyYT)window.__mountTeddyYT(shownList)
 }
 $('ytStop').onclick=closeYT
 
