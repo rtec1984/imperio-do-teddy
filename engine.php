@@ -11,7 +11,7 @@ function groupOwned($s,$i,$k){
  }
  return true;
 }
-const SPECIAL_PRICES=['free'=>150,'buy'=>600,'block'=>200];
+const SPECIAL_PRICES=['free'=>200,'buy'=>600,'block'=>400];
 function playerAssets($s,$i){
  $p=$s['p'][$i];$properties=0;$cards=0;$count=0;
  foreach($s['own'] as $k=>[$j,$h])if($j===$i){
