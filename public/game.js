@@ -626,3 +626,10 @@ window.addEventListener('resize',updateDockUI);
     }
   }, 700);
 })();
+
+/* === Auto-inicia o player se a sala já tiver playlist salva === */
+setTimeout(() => {
+  if (typeof shownList !== 'undefined' && shownList && window.__mountTeddyYT) {
+    window.__mountTeddyYT(shownList);
+  }
+}, 1200);

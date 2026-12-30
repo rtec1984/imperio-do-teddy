@@ -1638,3 +1638,15 @@ body:has(#game .board) #ytPanel:not([hidden]) {
   right: 370px !important;
   z-index: 1000 !important;
 }
+
+/* === Esconde o vídeo do YouTube (só áudio), mantendo os controles ⏮ ⏸ ⏭ === */
+body:has(#game .board) #ytFrame,
+body:has(#game .board) #ytApiPlayer {
+  position: fixed !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 220px !important;
+  height: 124px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
