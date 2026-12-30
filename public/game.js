@@ -170,7 +170,7 @@ function autoTradeMin(){
 function trade(){
  show(`<h2>Negociar</h2><select id=to onchange="$('want').innerHTML=options(+this.value,'want');autoTradeMin()">${s.p.map((q,i)=>i!==s.me&&!q.out?'<option value='+i+'>'+nameOf(i)+'</option>':'').join('')}</select><h3>Ofereço</h3>${options(s.me,'give')}<div id=giveSum style="font-size:13px;color:#a4f3be;margin:6px 0 10px"></div><h3>Quero receber</h3><div id=want></div><div id=wantSum style="font-size:13px;color:#a4f3be;margin:6px 0 10px"></div><p id=tradeHint style="font-size:13px;color:#ffde89;margin:8px 0 12px"></p><button onclick="play('trade',{to:+$('to').value,give:bundle('give'),want:bundle('want')});modal.close()">Enviar proposta</button>`)
  $('want').innerHTML=options(+$('to').value,'want')
- modal.addEventListener('change',autoTradeMin);modal.addEventListener('input',autoTradeMin)
+ modal.onchange=autoTradeMin;modal.oninput=autoTradeMin
  autoTradeMin()
 }
 setInterval(()=>{if(s&&!busy&&s.phase!=='over')play('poll')},1500)

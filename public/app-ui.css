@@ -1729,3 +1729,25 @@ body:has(#game .board) #ytApiPlayer {
     pointer-events: none !important;
   }
 }
+
+/* === Garante checkboxes clicáveis e visíveis no modal Negociar === */
+dialog input[type="checkbox"],
+dialog label input[type="checkbox"] {
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  opacity: 1 !important;
+  position: static !important;
+  pointer-events: auto !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  margin: 0 6px 0 0 !important;
+  cursor: pointer !important;
+  accent-color: #2ecc71 !important;
+}
+
+dialog label {
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  user-select: none;
+}
