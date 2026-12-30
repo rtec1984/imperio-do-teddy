@@ -11,11 +11,20 @@ function groupOwned($s,$i,$k){
  }
  return true;
 }
-function score($s,$i){
- $v=$s['p'][$i]['cash'];
- foreach($s['own'] as $k=>[$j,$h])if($j===$i){$c=$s['board'][$k]['cost'];$v+=$c[0]+$h*($c[2]??0);}
- return $v;
+const SPECIAL_PRICES=['free'=>150,'buy'=>600,'block'=>200];
+function playerAssets($s,$i){
+ $p=$s['p'][$i];$properties=0;$cards=0;$count=0;
+ foreach($s['own'] as $k=>[$j,$h])if($j===$i){
+  $c=$s['board'][$k]['cost'];$properties+=$c[0]+$h*($c[2]??0);
+ }
+ foreach(SPECIAL_PRICES as $key=>$price){
+  $qty=(int)($p[$key]??0);$cards+=$qty*$price;$count+=$qty;
+ }
+ $cash=$p['cash'];$total=$cash+$properties+$cards;
+ return compact('cash','properties','cards','count','total');
 }
+function score($s,$i){return playerAssets($s,$i)['total'];}
+
 function startTurn(&$s){
  $s['phase']=$s['p'][$s['turn']]['jail']?'jail':'roll';$s['until']=time()+$s['rules']['seconds'];$s['double']=0;$s['extra']=false;$s['credit']=-1;
 }
@@ -337,7 +346,7 @@ function worth($s,$i,$k){
  return $price+($missing===1?300:50*$have);
 }
 function tradeValue($s,$i,$b){
- $v=$b['cash'];foreach($b['items'] as $k)$v+=is_int($k)?worth($s,$i,$k)+$s['own'][$k][1]*($s['board'][$k]['cost'][2]??0):['free'=>150,'buy'=>600,'block'=>200][$k];return $v;
+ $v=$b['cash'];foreach($b['items'] as $k)$v+=is_int($k)?worth($s,$i,$k)+$s['own'][$k][1]*($s['board'][$k]['cost'][2]??0):SPECIAL_PRICES[$k];return $v;
 }
 function decideBot($s,$i){
  $p=$s['p'][$i];$l=$p['bot'];$money=$p['cash'];$x=$p['x'];$ph=$s['phase'];$t=$s['turn'];

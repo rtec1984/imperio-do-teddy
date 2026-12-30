@@ -117,7 +117,8 @@ function render(){
  if(s.phase==='lobby'){
  $('game').innerHTML=`<section class=banner><img src="jogo/00_Emblema_Central_Teddy.jpg"><h2>Sala ${s.code}</h2><p>${durationText(s)} · ${s.rules.seconds}s · ${money(s.rules.cash)} por jogador</p>${players()}${botUI()}<div class=row><button onclick="link()">Copiar convite</button>${s.me===0&&s.p.length>1?btn('start','Iniciar partida'):'Aguardando jogadores'}</div><a href="./">Início</a></section>`;return}
  if(!$('board'))$('game').innerHTML=`<header><h2>Império do Teddy</h2><span id=round></span><b id=timer></b><span id=clock></span><button class=alt onclick="link()">${s.code} · Copiar</button><span id=pause></span><a href="./">Início</a></header><div class="layout td-layout"><aside class="td-left"><div class="td-players" id=players></div><div class="td-feed"><div class="td-tabs" id="leftTabs"><button type="button" data-tab="hist" onclick="setLeftTab('hist')">Histórico</button><button type="button" data-tab="chat" onclick="setLeftTab('chat')">Conversa</button></div><div class="td-pane" id="paneHist"><div class=log id=log></div></div><div class="td-pane" id="paneChat" hidden><div id=chatlog class=log></div><form class=chat onsubmit="event.preventDefault();play('chat',{text:$('text').value});$('text').value=''"><input id=text maxlength=150 required placeholder="Mensagem"><button>Enviar</button></form></div></div></aside><div class=board id=board></div><aside class="td-right"><div class=controls id=controls></div><div class="td-assets-box"><h3>Meus bens e cartas</h3><div id="assetTabs" class="td-asset-tabs"></div><div id="assets" class="td-assets-body"></div><small class="td-hint">Toque em uma propriedade para ver a carta e as ações.</small></div></aside></div>`
- $('round').textContent='Rodada '+s.round+(s.limit?' / '+s.limit:'')
+ showAssets(s.assets);
+$('round').textContent='Rodada '+s.round+(s.limit?' / '+s.limit:'')
  const pvp=s.p.filter(x=>!x.bot&&!x.left).length>=2,pUsed=s.pauseCount||0,pLeft=Math.max(0,300-(s.pauseSeconds||0)-(s.paused&&s.stopped?Math.floor((s.now||Date.now()/1000)-s.stopped):0)),pm=String(Math.floor(pLeft/60)).padStart(2,'0')+':'+String(pLeft%60).padStart(2,'0')
  $('pause').innerHTML=s.me===(s.host??0)&&s.phase!=='over'?(pvp?(s.paused?btn('pause','Retomar ('+pm+')'):(pUsed<3&&pLeft>0?btn('pause','Pausar ('+(3-pUsed)+'x · '+pm+')'):'<small style="color:#d8c8a0">Sem pausas</small>')):btn('pause',s.paused?'Retomar':'Salvar e pausar')):''
  updateTimer();$('players').innerHTML=players();$('controls').innerHTML=controls();$('log').innerHTML=s.log.map(l=>'<div>'+esc(l)+'</div>').join('')
@@ -801,3 +802,13 @@ function animateTdDice(targets,dur=600){
  }
  setInterval(refresh,500);
 })();
+
+function showAssets(a){
+ if(!a)return;
+ let box=document.getElementById('tdWealth');
+ if(!box){box=document.createElement('section');box.id='tdWealth';box.setAttribute('aria-label','Meu patrimônio');document.querySelector('#game header').after(box)}
+ const rows=[['Meu saldo',a.cash],['Propriedades e casas',a.properties],['Cartas especiais ('+a.count+')',a.cards],['Patrimônio total',a.total]];
+ const html=rows.map(([label,value])=>'<div>'+label+'<strong>$ '+Number(value).toLocaleString('pt-BR')+'</strong></div>').join('');
+ if(box.innerHTML!==html)box.innerHTML=html;
+ box.firstElementChild.lastElementChild.style.color=a.cash<0?'#ff9c90':'';
+}

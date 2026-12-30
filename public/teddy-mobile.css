@@ -74,3 +74,10 @@ html body:has(#game .board) :is(#ytPanel,#ytBox) #ytTrackTitle{white-space:norma
 html body:has(#game .board) :is(#ytPanel,#ytBox) input{font-size:16px!important;width:100%!important}
 }
 @media(max-width:1119px){html body:has(#game .board) #ytBox:not([hidden]){z-index:1099!important}html body:has(#game .board) #ytBox #ytFrame iframe{inset:auto!important;border:0!important}}
+#game #tdWealth{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));grid-column:1/-1;gap:1px;background:#937747;border:1px solid #bd9c5c;border-radius:13px;overflow:hidden;margin:6px 0 10px;width:100%;text-align:center;font:600 13px/1.3 system-ui;color:#f6e6bc}
+#tdWealth>div{background:#08352e;padding:7px 2px}
+#tdWealth strong{display:block;font-size:clamp(16px,2vw,22px);font-variant-numeric:tabular-nums;color:white}
+#tdWealth>div:first-child strong{color:#8bf1bc}
+#tdWealth>div:last-child{background:#ffe196;color:#422a11}
+#tdWealth>div:last-child strong{color:inherit}
+@media(max-width:650px){#game #tdWealth{grid-template-columns:repeat(2,minmax(0,1fr));font-size:12px}#tdWealth>div{padding:4px 1px}}

@@ -148,6 +148,7 @@ if($id===false){
  check($a!=='timeout'&&$in['v']===$s['v'],'A partida mudou. Tente de novo.');if(in_array($a,['addBot','removeBot'],true))seatBot($s,$id,$in);else act($s,$id,$in);$dirty=true;
 }
 if($dirty){$s['v']++;saveFile($path,$s);}
+if(isset($s['p'][$id]))$s['assets']=playerAssets($s,$id);
 foreach($s['p'] as $i=>$u){unset($s['p'][$i]['hash']);if($i!==$id){$s['p'][$i]['buy']=0;$s['p'][$i]['block']=0;}}unset($s['deck']);
 if(($s['phase']??'')==='debt' && $s['turn']===$id)$s['bankPlan']=bankPlan($s);
 $s['elapsed']=elapsedGame($s);send($s+['me'=>$id,'now'=>time()]);
