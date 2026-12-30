@@ -81,3 +81,9 @@ html body:has(#game .board) :is(#ytPanel,#ytBox) input{font-size:16px!important;
 #tdWealth>div:last-child{background:#ffe196;color:#422a11}
 #tdWealth>div:last-child strong{color:inherit}
 @media(max-width:650px){#game #tdWealth{grid-template-columns:repeat(2,minmax(0,1fr));font-size:12px}#tdWealth>div{padding:4px 1px}}
+
+/* Estatueta completa no resultado */
+body .winner-hero img{width:min(100%,clamp(118px,34vw,156px));height:auto;max-height:200px;object-fit:contain;border:0;border-radius:0;box-shadow:none;background:transparent;filter:drop-shadow(0 6px 5px #0006);margin:4px auto 10px}
+@media(max-width:1119px){html body:has(#game .board) #ytPanel:not([hidden]) ~ #ytBox:not([hidden]){display:none!important}}
+html body:has(#game .board) #ytBox #ytFrame:has(iframe[title="Playlist da sala"]),html body:has(#game .board) #ytBox #ytFrame iframe[title="Playlist da sala"]{display:block!important;position:static!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;width:100%!important;height:210px!important;max-height:none!important;clip-path:none!important;transform:none!important;border:none!important}
+html body #ytBox button[hidden]{display:none!important}

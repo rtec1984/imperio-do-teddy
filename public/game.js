@@ -375,7 +375,7 @@ function listId(raw){
  return /^[A-Za-z0-9_-]{10,100}$/.test(id)?id:''
  }catch{return ''}
 }
-function closeYT(){$('ytFrame').replaceChildren();$('ytBox').hidden=true;$('ytLoad').hidden=!shownList}
+function closeYT(){window.disposeRoomYT?.();$('ytFrame').replaceChildren();$('ytBox').hidden=true;$('ytLoad').hidden=!shownList}
 function playlistUI(n){
  const id=n.playlist||'',host=n.me===(n.host??0)
  $('ytToggle').hidden=!host&&!id
@@ -390,13 +390,13 @@ function playlistUI(n){
  $('ytPanel').hidden=true;if(id){$('ytBox').hidden=false;$('ytLoad').hidden=true;if(window.__mountTeddyYT)window.__mountTeddyYT(id)}
  else if(!host)$('ytPanel').hidden=true
 }
-$('ytToggle').onclick=e=>{e.stopPropagation();const p=$('ytPanel');p.hidden=!p.hidden}
+$('ytToggle').onclick=e=>{e.stopPropagation();const p=$('ytPanel');p.hidden=!p.hidden;if(!p.hidden){$('ytLoad').hidden=!shownList;}}
 document.addEventListener('click',e=>{const p=$('ytPanel'),t=$('ytToggle');if(p&&!p.hidden&&!p.contains(e.target)&&(!t||!t.contains(e.target)))p.hidden=true})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('ytPanel');if(p&&!p.hidden)p.hidden=true}})
-$('ytForm').onsubmit=e=>{e.preventDefault();const id=listId($('ytLink').value);if(!id)return warn('Cole um link do YouTube com list=.');shownList=id;$('ytOpen').href='https://www.youtube.com/playlist?list='+id;$('ytBox').hidden=false;$('ytLoad').hidden=true;if(window.__mountTeddyYT)window.__mountTeddyYT(id);play('playlist',{playlist:id})}
+$('ytForm').onsubmit=e=>{e.preventDefault();const id=listId($('ytLink').value);if(!id)return warn('Cole um link do YouTube com list=.');$('ytPanel').hidden=true;shownList=id;$('ytOpen').href='https://www.youtube.com/playlist?list='+id;$('ytBox').hidden=false;$('ytLoad').hidden=true;if(window.__mountTeddyYT)window.__mountTeddyYT(id);play('playlist',{playlist:id})}
 $('ytRemove').onclick=()=>play('playlist',{playlist:''})
 $('ytLoad').onclick=()=>{
- if(!shownList)return
+ if(!shownList)return; $('ytPanel').hidden=true
  $('ytBox').hidden=false
  $('ytLoad').hidden=true
  if(window.__mountTeddyYT)window.__mountTeddyYT(shownList)
@@ -553,6 +553,28 @@ window.addEventListener('resize',updateDockUI);
   let ytPlayer = null;
   let ytReady = false;
   let activeList = null;
+ let retryYT,skipYT,attemptsYT=0;
+ window.disposeRoomYT=()=>{
+  clearTimeout(retryYT);clearTimeout(skipYT);attemptsYT=0;
+  const old=ytPlayer;ytPlayer=null;ytReady=false;activeList=null;
+  try{old?.destroy()}catch{}
+ };
+ const nativeYT=document.createElement('button');
+ nativeYT.type='button';nativeYT.className='alt';nativeYT.textContent='Usar player padrão do YouTube';
+ nativeYT.style.cssText='width:100%;margin:8px 0;white-space:normal';
+ document.getElementById('ytFrame').after(nativeYT);
+ nativeYT.onclick=()=>{
+  if(!shownList)return;
+  window.disposeRoomYT();
+  const frame=document.createElement('iframe');
+  frame.title='Playlist da sala';frame.allowFullscreen=true;
+  frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='encrypted-media; picture-in-picture; fullscreen';
+  frame.src='https://www.youtube.com/embed/videoseries?playsinline=1&controls=1&list='+encodeURIComponent(shownList);
+  document.getElementById('ytFrame').replaceChildren(frame);
+  document.getElementById('ytCtrlBar').style.setProperty('display','none','important');
+  document.getElementById('ytTrackTitle').textContent='Toque no vídeo para iniciar ou escolha outra faixa na lista.';
+  nativeYT.hidden=true;
+ };
 
   function loadApi() {
     if (window.YT && window.YT.Player) return;
@@ -607,7 +629,7 @@ window.addEventListener('resize',updateDockUI);
     const btn = document.getElementById('ytPlayPause');
     try {
       const d = ytPlayer.getVideoData();
-      if (el && d && d.title) el.textContent = '♪ ' + d.title;
+      if (el && d && d.title && ytPlayer.getPlayerState()===1) el.textContent = '♪ ' + d.title;
       if (btn && typeof ytPlayer.getPlayerState === 'function') {
         btn.textContent = ytPlayer.getPlayerState() === 1 ? '⏸' : '▶';
       }
@@ -617,20 +639,26 @@ window.addEventListener('resize',updateDockUI);
   window.__mountTeddyYT = function (listId) {
     if (!listId) return;
     ensureControls();
+    clearTimeout(retryYT);
+    nativeYT.hidden=false;
+    document.getElementById('ytCtrlBar').style.removeProperty('display');
     loadApi();
     if (!window.YT || !window.YT.Player) {
-      setTimeout(() => window.__mountTeddyYT(listId), 300);
+      if(++attemptsYT>25){attemptsYT=0;nativeYT.click();return}
+      retryYT=setTimeout(() => window.__mountTeddyYT(listId), 300);
       return;
     }
     const frameBox = document.getElementById('ytFrame');
     if (!frameBox) return;
 
-    if (ytPlayer && ytReady && activeList === listId) {
+    if (ytPlayer && ytReady && activeList === listId && frameBox.contains(ytPlayer.getIframe())) {
       try { ytPlayer.playVideo(); } catch (e) {}
       updateTitle();
       return;
     }
 
+    window.disposeRoomYT();
+    document.getElementById('ytTrackTitle').textContent='Carregando playlist…';
     activeList = listId;
     ytReady = false;
     frameBox.innerHTML = '<div id="ytApiPlayer"></div>';
@@ -657,22 +685,18 @@ window.addEventListener('resize',updateDockUI);
           updateTitle();
           try { e.target.playVideo(); } catch (err) {}
         },
-        onStateChange: e=>{if(e.data===1)skipped=0;updateTitle()},
+        onStateChange: e=>{if(e.target!==ytPlayer)return;if(e.data===1){clearTimeout(skipYT);skipped=0}updateTitle()},
         onAutoplayBlocked: ()=>{const label=document.getElementById('ytTrackTitle');if(label)label.textContent='Toque em ▶ no vídeo para iniciar.'},
         onError: (e) => {
-          const el = document.getElementById('ytTrackTitle');
-          const codes = {
-            2: 'Link/ID inválido',
-            5: 'Erro no player HTML5',
-            100: 'Playlist privada ou não encontrada',
-            101: 'Vídeo bloqueado pelo YouTube. Tentando o próximo…',
-            150: 'Vídeo bloqueado pelo YouTube. Tentando o próximo…'
-          };
-          if (el) el.textContent = '⚠ ' + (codes[e.data] || ('Erro YouTube #' + e.data));
-          if([100,101,150].includes(e.data)&&++skipped>3){if(el)el.textContent='Faixas indisponíveis aqui. Abra a playlist no YouTube.';return}
-          if ([100,101,150].includes(e.data) && ytPlayer && typeof ytPlayer.nextVideo === 'function') {
-            setTimeout(() => { try { if(e.target===ytPlayer && document.getElementById("ytFrame").contains(e.target.getIframe())) e.target.nextVideo(); } catch (err) {} }, 1200);
-          }
+          if(e.target!==ytPlayer)return;
+        clearTimeout(skipYT);
+        const el=document.getElementById('ytTrackTitle'),p=e.target;
+        const msg={2:'Link inválido',5:'Erro de reprodução',100:'Vídeo privado ou removido',101:'Reprodução externa desativada',150:'Reprodução externa desativada',153:'YouTube não reconheceu a origem do player'}[e.data]||'Falha no YouTube';
+        const list=p.getPlaylist?.()||[],i=p.getPlaylistIndex?.()??-1;
+        el.textContent=msg+' ('+e.data+'). ';
+        if(![100,101,150].includes(e.data)||i<0||i+1>=list.length||++skipped>10){el.textContent+='Tente o player padrão ou abra no YouTube.';return}
+        el.textContent+='Tentando a faixa '+(i+2)+' de '+list.length+'…';
+        skipYT=setTimeout(()=>{if(p===ytPlayer&&p.getPlaylistIndex()===i&&p.getPlayerState()!==1){el.textContent='Faixa '+(i+2)+' · toque em ▶ se necessário.';p.playVideoAt(i+1)}},900);
         }
       }
     });
