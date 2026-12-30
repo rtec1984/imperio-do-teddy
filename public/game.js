@@ -633,3 +633,131 @@ setTimeout(() => {
     window.__mountTeddyYT(shownList);
   }
 }, 1200);
+
+/* === YouTube IFrame API limpa e estável (sem erro de DOM/postMessage) === */
+(function () {
+  let ytPlayer = null;
+  let ytReady = false;
+  let activeList = null;
+
+  function loadApi() {
+    if (window.YT && window.YT.Player) return;
+    if (document.getElementById('yt-iframe-api')) return;
+    const s = document.createElement('script');
+    s.id = 'yt-iframe-api';
+    s.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(s);
+  }
+
+  function ensureControls() {
+    const box = document.getElementById('ytBox');
+    if (!box || document.getElementById('ytCtrlBar')) return;
+
+    const title = document.createElement('div');
+    title.id = 'ytTrackTitle';
+    title.textContent = '♪ Carregando playlist...';
+
+    const bar = document.createElement('div');
+    bar.id = 'ytCtrlBar';
+    bar.innerHTML = `
+      <button type="button" class="alt" id="ytPrev" title="Anterior">⏮</button>
+      <button type="button" id="ytPlayPause" title="Tocar / Pausar">▶</button>
+      <button type="button" class="alt" id="ytNext" title="Próxima">⏭</button>
+    `;
+
+    const frame = document.getElementById('ytFrame');
+    if (frame) {
+      box.insertBefore(title, frame);
+      box.insertBefore(bar, frame);
+    } else {
+      box.prepend(bar);
+      box.prepend(title);
+    }
+
+    document.getElementById('ytPrev').onclick = () => { if (ytPlayer && ytReady) ytPlayer.previousVideo(); };
+    document.getElementById('ytNext').onclick = () => { if (ytPlayer && ytReady) ytPlayer.nextVideo(); };
+    document.getElementById('ytPlayPause').onclick = () => {
+      if (!ytPlayer || !ytReady) return;
+      if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo();
+      else ytPlayer.playVideo();
+    };
+  }
+
+  function updateTitle() {
+    if (!ytPlayer || !ytReady) return;
+    const el = document.getElementById('ytTrackTitle');
+    const btn = document.getElementById('ytPlayPause');
+    try {
+      const d = ytPlayer.getVideoData();
+      if (el && d && d.title) el.textContent = '♪ ' + d.title;
+      if (btn) btn.textContent = ytPlayer.getPlayerState() === 1 ? '⏸' : '▶';
+    } catch (e) {}
+  }
+
+  window.__mountTeddyYT = function (listId) {
+    if (!listId) return;
+    ensureControls();
+    loadApi();
+    if (!window.YT || !window.YT.Player) {
+      setTimeout(() => window.__mountTeddyYT(listId), 300);
+      return;
+    }
+    const frameBox = document.getElementById('ytFrame');
+    if (!frameBox) return;
+
+    if (ytPlayer && ytReady && activeList === listId) {
+      ytPlayer.playVideo();
+      updateTitle();
+      return;
+    }
+
+    activeList = listId;
+    ytReady = false;
+    frameBox.innerHTML = '<div id="ytApiPlayer"></div>';
+
+    const target = document.getElementById('ytApiPlayer');
+    if (!target || !document.body.contains(target)) return;
+
+    ytPlayer = new YT.Player(target, {
+      height: '180',
+      width: '310',
+      playerVars: {
+        listType: 'playlist',
+        list: listId,
+        enablejsapi: 1,
+        origin: window.location.origin,
+        autoplay: 1,
+        controls: 1,
+        playsinline: 1,
+        rel: 0
+      },
+      events: {
+        onReady: (e) => {
+          ytReady = true;
+          updateTitle();
+          try { e.target.playVideo(); } catch (err) {}
+        },
+        onStateChange: updateTitle,
+        onError: (e) => {
+          const el = document.getElementById('ytTrackTitle');
+          const codes = {
+            2: 'Link/ID inválido',
+            5: 'Erro no player HTML5',
+            100: 'Playlist privada ou não encontrada',
+            101: 'Incorporação bloqueada',
+            150: 'Incorporação bloqueada'
+          };
+          if (el) el.textContent = '⚠ ' + (codes[e.data] || ('Erro YouTube #' + e.data));
+        }
+      }
+    });
+  };
+
+  setInterval(updateTitle, 1000);
+
+  setTimeout(() => {
+    if (typeof shownList !== 'undefined' && shownList) {
+      window.__mountTeddyYT(shownList);
+    }
+  }, 1500);
+})();
