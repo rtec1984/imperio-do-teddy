@@ -474,7 +474,7 @@ function trackUnread(){
  lastLogLen=ll;lastChatLen=cl
  ensureDock();updateDockUI()
 }
-window.addEventListener('resize',updateDockUI)
+window.addEventListener('resize',updateDockUI);
 
 /* === Etapa 1: Botões de áudio fixos ao lado de Desistir === */
 (function () {
