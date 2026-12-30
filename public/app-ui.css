@@ -1650,3 +1650,82 @@ body:has(#game .board) #ytApiPlayer {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* === Mini-player embutido entre "Salvar e pausar" e "Efeitos ligados" === */
+@media (min-width: 1120px) {
+  body:has(#game .board) #ytBox:not([hidden]) {
+    position: fixed !important;
+    top: 47px !important;
+    left: 50% !important;
+    transform: translateX(-55%) !important;
+    right: auto !important;
+    width: auto !important;
+    max-width: 340px !important;
+    height: 36px !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 0 10px !important;
+    margin: 0 !important;
+    background: rgba(6, 46, 40, 0.95) !important;
+    border: 1px solid rgba(186, 149, 88, 0.55) !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+    z-index: 980 !important;
+  }
+
+  /* Esconde os botões extras dentro da barra compacta */
+  body:has(#game .board) #ytBox #ytOpen,
+  body:has(#game .board) #ytBox #ytStop,
+  body:has(#game .board) #ytBox .row,
+  body:has(#game .board) #ytBox p {
+    display: none !important;
+  }
+
+  body:has(#game .board) #ytBox #ytCtrlBar {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    margin: 0 !important;
+    flex: 0 0 auto !important;
+    order: 1 !important;
+  }
+
+  body:has(#game .board) #ytBox #ytCtrlBar button {
+    padding: 2px 7px !important;
+    font-size: 11px !important;
+    min-width: 26px !important;
+    height: 24px !important;
+    line-height: 1 !important;
+    border-radius: 999px !important;
+  }
+
+  body:has(#game .board) #ytBox #ytTrackTitle {
+    order: 2 !important;
+    margin: 0 !important;
+    padding: 0 4px !important;
+    background: transparent !important;
+    border: none !important;
+    font-size: 11px !important;
+    max-width: 190px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    color: #ffe38f !important;
+  }
+
+  /* Mantém o iframe vivo (1x1px) para o navegador não congelar o áudio */
+  body:has(#game .board) #ytFrame,
+  body:has(#game .board) #ytApiPlayer {
+    position: fixed !important;
+    bottom: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+    top: auto !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0.01 !important;
+    pointer-events: none !important;
+  }
+}
