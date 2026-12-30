@@ -2068,3 +2068,91 @@ body:has(#game .board) .layout.td-layout .td-feed {
   filter: blur(3px);
   will-change: transform, opacity;
 }
+
+/* === TD MOBILE RESPONSIVE V2 === */
+@media (max-width: 1119px) {
+  body:has(#game .board) #game {
+    height: auto !important;
+    min-height: auto !important;
+    padding: 6px 8px 90px !important;
+  }
+  body:has(#game .board) #game header {
+    gap: 6px !important;
+    padding: 6px 8px !important;
+    margin: 0 0 8px 0 !important;
+    justify-content: center !important;
+    font-size: 13px !important;
+  }
+  body:has(#game .board) #game header button,
+  body:has(#game .board) #game header a {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+  body:has(#game .board) .layout.td-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body:has(#game .board) .layout.td-layout > .td-left,
+  body:has(#game .board) .layout.td-layout > .td-right {
+    display: contents !important;
+  }
+  body:has(#game .board) .layout.td-layout > .board {
+    order: 1 !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+    margin: 0 auto !important;
+  }
+  body:has(#game .board) .layout.td-layout .td-right .controls {
+    order: 2 !important;
+    width: 100% !important;
+  }
+  body:has(#game .board) .layout.td-layout .td-assets-box {
+    order: 3 !important;
+    width: 100% !important;
+    flex: none !important;
+    max-height: none !important;
+  }
+  body:has(#game .board) .layout.td-layout .td-players {
+    order: 4 !important;
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    flex: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body:has(#game .board) .layout.td-layout .td-players .player {
+    padding: 5px 6px !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+  }
+  body:has(#game .board) .layout.td-layout .td-players .player img {
+    width: 24px !important;
+    height: 32px !important;
+  }
+  body:has(#game .board) .layout.td-layout .td-players .player div {
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+  }
+  body:has(#game .board) .layout.td-layout .td-players .player > b {
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+  body:has(#game .board) .layout.td-layout .td-feed {
+    order: 5 !important;
+    width: 100% !important;
+    flex: none !important;
+    min-height: 180px !important;
+  }
+  body:has(#game .board) .layout.td-layout .td-pane .log {
+    max-height: 200px !important;
+    min-height: 120px !important;
+  }
+}
