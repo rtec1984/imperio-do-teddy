@@ -1596,3 +1596,45 @@ body:has(#game .board) #ytBox:not([hidden]) {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
   margin: 0 !important;
 }
+
+/* === Player YouTube com controles próprios (⏮ ⏯ ⏭) e sem sobreposição === */
+#ytCtrlBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+#ytCtrlBar button {
+  padding: 6px 12px !important;
+  font-size: 14px !important;
+  min-width: 42px;
+  border-radius: 8px !important;
+}
+
+#ytTrackTitle {
+  font-size: 12px;
+  color: #ffe38f;
+  text-align: center;
+  background: rgba(255, 215, 102, 0.12);
+  border: 1px solid rgba(255, 215, 102, 0.35);
+  border-radius: 8px;
+  padding: 5px 8px;
+  margin: 6px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Separa o box do player do painel de configuração */
+body:has(#game .board) #ytBox:not([hidden]) {
+  top: 96px !important;
+  right: 18px !important;
+  z-index: 1001 !important;
+}
+body:has(#game .board) #ytPanel:not([hidden]) {
+  top: 96px !important;
+  right: 370px !important;
+  z-index: 1000 !important;
+}
