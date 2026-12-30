@@ -52,7 +52,7 @@ function draw(){
  let q=s.p[s.turn],z=s.phase==='jail'?'casinha':s.card
  let isTileCard=s.board.some(b=>b.name===z)
  let hideSecret=s.phase!=='jail'&&s.phase!=='over'&&s.turn!==s.me&&!isTileCard&&z
- let showCard=hideSecret?'interrogacao':z
+ let showCard=hideSecret?'sorte_reves':z
  let showTitle=s.phase==='jail'?nameOf(s.turn)+' está na Casinha':hideSecret?'Carta secreta (?)':title(z)
  let logMsg=s.phase==='jail'?'Aluguéis suspensos':(hideSecret||(s.turn!==s.me&&/Compra Livre|Compra anulada|Anular compra/i.test(s.log[0]||'')))?'Ação secreta':esc(s.log[0]||'')
  let prevX=window.__lastPawnPos?.[s.turn]
@@ -67,7 +67,7 @@ function draw(){
  let isProp=toTile&&Array.isArray(toTile.cost)&&toTile.cost.length>0
  let ownBadge=isProp?(destOwn?`<span class="move-badge owned">${nameOf(destOwn[0])}${destOwn[1]?' · '+destOwn[1]+'⌂':''}</span>`:`<span class="move-badge free">Livre</span>`):''
  let moveLine=s.phase==='jail'?'Aluguéis suspensos':`<div class="move-card"><img class="move-dog" src="${art(q.d)}" alt="${title(q.d)}"><div>${fromName?`<b>${fromName}</b> → `:''}<b>${toName}</b>${ownBadge}<div style="opacity:.85;font-size:11px">${logMsg}</div></div></div>`
- $('center').innerHTML=`<h2>${showTitle}</h2><img src="${art(showCard)}" ${hideSecret?'':'onclick="zoom()"'} alt="${showTitle}"><div class="dice${rolling?' rolling':''}">${s.dice.map(x=>'⚀⚁⚂⚃⚄⚅'[x-1]).join(' ')}</div>${moveLine}<p>${s.paused?'Partida pausada':s.phase==='over'?'Fim da partida':'Vez de '+nameOf(s.turn)}</p>`
+ $('center').innerHTML=`<h2>${showTitle}</h2><img src="${art(showCard)}" onerror="this.onerror=null;this.src='jogo/sorte_reves.jpeg'" ${hideSecret?'':'onclick="zoom()"'} alt="${showTitle}"><div class="dice${rolling?' rolling':''}">${s.dice.map(x=>'⚀⚁⚂⚃⚄⚅'[x-1]).join(' ')}</div>${moveLine}<p>${s.paused?'Partida pausada':s.phase==='over'?'Fim da partida':'Vez de '+nameOf(s.turn)}</p>`
  applyBoardZoom()
 }
 function controls(){
