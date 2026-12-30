@@ -131,7 +131,7 @@ function inspect(k){fx('card');
  let b=s.board[k],o=s.own[k],q=s.p[s.me],actions=''
  if(o&&s.turn===s.me&&!s.paused&&!['auction','over'].includes(s.phase)){
  if(o[0]===s.me){
- if(b.cost.length>1)actions+=(o[1]<4?btn('build','Construir · '+money(b.cost[2]),k):'')+(o[1]?btn('sell','Vender casa · '+money(Math.floor(b.cost[2]/20)*10),k):'')
+ if(b.cost.length>1)actions+=(o[1]<4?s.builtRound?.[k]===s.round?'<small>Casa já construída nesta rodada. Aguarde a próxima.</small>':btn('build','Construir · '+money(b.cost[2]),k):'')+(o[1]?btn('sell','Vender casa · '+money(Math.floor(b.cost[2]/20)*10),k):'')
  if(!o[1])actions+=btn('sellProp','Vender ao banco · '+money(Math.floor(b.cost[0]/20)*10),k)+btn('auctionProp','Colocar em leilão',k)
 }
  if(o[0]!==s.me&&q.buy&&!o[1])actions=btn('take','Compra livre · '+money(b.cost[0]),k)}

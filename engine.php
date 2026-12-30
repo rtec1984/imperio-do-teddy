@@ -243,7 +243,10 @@ if($a==='auctionProp'){
  return;
 }
 check($o[$k][0]===$t&&isset($c[2]));
- if($a==='build'){check(groupOwned($s,$t,$k),'Complete o grupo da mesma cor.');check($o[$k][1]<4&&$cash>=$c[2]);$cash-=$c[2];transferStat($s,$t,-1,$c[2]);$o[$k][1]++;return;}
+ if($a==='build'){
+  check(($s['builtRound'][$k]??null)!==$s['round'],'Esta propriedade já recebeu uma casa nesta rodada.');
+  check(groupOwned($s,$t,$k),'Complete o grupo da mesma cor.');check($o[$k][1]<4&&$cash>=$c[2]);$cash-=$c[2];transferStat($s,$t,-1,$c[2]);$o[$k][1]++;
+  $s['builtRound'][$k]=$s['round'];return;}
  check($a==='sell'&&$o[$k][1]>0);$hv=floor10($c[2]/2);$cash+=$hv;transferStat($s,-1,$t,$hv);$o[$k][1]--;recover($s,$before);
 }
 
@@ -369,7 +372,7 @@ function decideBot($s,$i){
  $best=0;$move=null;
  foreach($s['own'] as $k=>[$j,$h]){
  $c=$s['board'][$k]['cost'];
- if($j===$i&&isset($c[2])&&$h<$l+1&&$money>=$floor+$c[2]&&groupOwned($s,$i,$k)){
+ if($j===$i&&isset($c[2])&&$h<$l+1&&($s['builtRound'][$k]??null)!==$s['round']&&$money>=$floor+$c[2]&&groupOwned($s,$i,$k)){
  $weight=($c[2+$h]-$c[1+$h])/$c[2];
  if($weight>$best){$best=$weight;$move=['a'=>'build','k'=>$k];}
  }elseif($j!==$i&&!$h&&!groupOwned($s,$j,$k)&&$p['buy']&&$money>=$floor+$c[0]){
