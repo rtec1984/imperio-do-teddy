@@ -26,7 +26,7 @@
 .setRow small.done{color:#a4f3be}
 .estate:focus-visible{outline:2px solid white}
 @media(max-width:450px){#soundbar{padding:7px;gap:5px}#soundbar button{font-size:12px;padding:7px}#soundbar #fxLevel{max-width:100px}}
-.board.map48{grid-template:repeat(13,minmax(0,1fr))/repeat(13,minmax(0,1fr))}.map48 .center{grid-area:2/2/13/13}#game #leaveRoom,dialog .quitConfirm{background:#702925;color:#fff1dc;border:1px solid #d98770}</style><link rel=stylesheet href="game.css"><link rel="stylesheet" href="teddy-mobile.css?v=4">
+.board.map48{grid-template:repeat(13,minmax(0,1fr))/repeat(13,minmax(0,1fr))}.map48 .center{grid-area:2/2/13/13}#game #leaveRoom,dialog .quitConfirm{background:#702925;color:#fff1dc;border:1px solid #d98770}</style><link rel=stylesheet href="game.css"><link rel="stylesheet" href="teddy-mobile.css?v=5">
 
 <div class="app-header"><a class="brand" href="./"><img src="jogo/00_Emblema_Central_Teddy.jpg" alt="Teddy" width="28" height="28" decoding="sync" fetchpriority="high"><span>Império do Teddy</span></a><span class="header-meta" style="display:inline-flex;align-items:center;gap:10px"><span id="gAuthArea" style="display:inline-flex;align-items:center;gap:8px"><small id="gAuthHint" style="color:#d8c8a0;font-size:12px">Opcional · entre para o ranking</small>
   <span id="g_id_onload"
@@ -67,7 +67,7 @@
 const $=id=>document.getElementById(id),dogsList='teddy cherry cindy clara kiara mel'.split(' ');let dog='teddy';
 function choose(d){dog=d;$('dogs').innerHTML=dogsList.map(x=>'<button class="'+(x===dog?'chosen':'')+'" onclick="choose(this.value);portrait(this.value)" value="'+x+'"><img src="jogo/'+x+'.png">'+x[0].toUpperCase()+x.slice(1)+'</button>').join('')}
 choose(dog);$('code').value=location.hash.slice(1)
-</script><script src="game.js?v=70" defer></script>
+</script><script src="game.js?v=71" defer></script>
 <footer class="app-footer">© <span id="teddyYear"></span> Império do Teddy · Feito por <a href="https://desenvolvedores.dev.br" target="_blank" rel="noopener">DEV – Desenvolvedores</a></footer>
 <script>document.getElementById("teddyYear").textContent=new Date().getFullYear();</script>
 

@@ -636,6 +636,7 @@ window.addEventListener('resize',updateDockUI);
     const target = document.getElementById('ytApiPlayer');
     if (!target || !document.body.contains(target)) return;
 
+    let skipped=0;
     ytPlayer = new YT.Player(target, {
       height: '180',
       width: '310',
@@ -655,19 +656,21 @@ window.addEventListener('resize',updateDockUI);
           updateTitle();
           try { e.target.playVideo(); } catch (err) {}
         },
-        onStateChange: updateTitle,
+        onStateChange: e=>{if(e.data===1)skipped=0;updateTitle()},
+        onAutoplayBlocked: ()=>{const label=document.getElementById('ytTrackTitle');if(label)label.textContent='Toque em ▶ no vídeo para iniciar.'},
         onError: (e) => {
           const el = document.getElementById('ytTrackTitle');
           const codes = {
             2: 'Link/ID inválido',
             5: 'Erro no player HTML5',
             100: 'Playlist privada ou não encontrada',
-            101: 'Incorporação bloqueada',
-            150: 'Incorporação bloqueada'
+            101: 'Vídeo bloqueado pelo YouTube. Tentando o próximo…',
+            150: 'Vídeo bloqueado pelo YouTube. Tentando o próximo…'
           };
           if (el) el.textContent = '⚠ ' + (codes[e.data] || ('Erro YouTube #' + e.data));
-          if ((e.data === 101 || e.data === 150) && ytPlayer && typeof ytPlayer.nextVideo === 'function') {
-            setTimeout(() => { try { ytPlayer.nextVideo(); } catch (err) {} }, 1200);
+          if([100,101,150].includes(e.data)&&++skipped>3){if(el)el.textContent='Faixas indisponíveis aqui. Abra a playlist no YouTube.';return}
+          if ([100,101,150].includes(e.data) && ytPlayer && typeof ytPlayer.nextVideo === 'function') {
+            setTimeout(() => { try { if(e.target===ytPlayer && document.getElementById("ytFrame").contains(e.target.getIframe())) e.target.nextVideo(); } catch (err) {} }, 1200);
           }
         }
       }
@@ -776,3 +779,25 @@ function animateTdDice(targets,dur=600){
 }
 
 ;(()=>{const nav=document.createElement("nav");nav.id="tdJump";nav.setAttribute("aria-label","Atalhos da partida");["Tabuleiro","Posses","Histórico","Mensagens"].forEach((label,i)=>{const btn=document.createElement("button");btn.type="button";btn.className="alt";btn.textContent=label;btn.onclick=()=>{const game=document.querySelector("#game");if(i>=2)game.querySelectorAll("#leftTabs button")[i-2]?.click();const target=game.querySelector(["#board",".td-assets-box",".td-feed",".td-feed"][i]);if(target){target.scrollIntoView({block:i===0?"start":"center"});nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)))}};nav.append(btn)});document.body.append(nav)})();
+
+;(()=>{
+ const seen=new Map();
+ function refresh(){
+  const log=document.getElementById('chatlog');
+  if(!log||!s?.code||!s.p)return;
+  const key='td-read:'+s.code+':'+s.me;
+  const received=s.p.reduce((n,p,i)=>n+(i===s.me?0:Number(p.stats?.chat||0)),0);
+  let last=seen.get(key)||0;
+  try{last=Math.max(last,Number(localStorage.getItem(key))||0)}catch{}
+  const r=log.getBoundingClientRect();
+  const reading=!document.hidden&&r.height>0&&r.bottom>0&&r.bottom<=innerHeight-5&&log.scrollHeight-log.scrollTop-log.clientHeight<5&&!document.querySelector('dialog[open]');
+  if(reading&&last!==received){last=received;seen.set(key,last);try{localStorage.setItem(key,String(last))}catch{}}
+  const count=Math.min(35,Math.max(0,received-last));
+  for(const btn of document.querySelectorAll('#tdJump button:last-child,#leftTabs button[data-tab="chat"]')){
+   const label=btn.closest('#tdJump')?'Mensagens':'Conversa';
+   if(count)btn.dataset.unread=count===35?'35+':String(count);else delete btn.dataset.unread;
+   btn.setAttribute('aria-label',count?label+', '+count+' não lidas':label);
+  }
+ }
+ setInterval(refresh,500);
+})();
